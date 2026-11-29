@@ -501,9 +501,11 @@ curl -O https://fate-suite.ffmpeg.org/isom/vc1-wmapro.ism
 With 0018 no frame of the 120 differs. Without it 118 do, from the bottom
 edge up: VP took the height rounded up to 112 lines.
 
-## 21. MPEG-2 decodes within the IDCT tolerance (0019, 0021)
+<a id="21-mpeg-2-decodes-within-the-idct-tolerance-0019-0021"></a>
 
-VP3 to VP5. MPEG-2 decoders do not have to match bit for bit: ISO/IEC
+## 21. MPEG-2 decodes within the IDCT tolerance (0019, 0021, 0030–0033)
+
+VP2 to VP5. MPEG-2 decoders do not have to match bit for bit: ISO/IEC
 13818-4 only asks that, from the same reference frames, no sample differs
 by more than 2 from the reference decoder, so P and B frames drift by a
 few levels. `tcela-6-slices` is one of the MPEG-2 conformance streams,
@@ -528,6 +530,11 @@ done
 With 0019 and 0021 both stay at a few levels: 2 for `tcela-6`, 7 for
 `t.mpg` on a GeForce GT 240M. Without 0019 `tcela-6` reaches 23, in its
 intra frame too; without 0021 `t.mpg` goes over 200.
+
+VP2 GPUs need 0030 to 0033 as well. On a GeForce 9800 GT MrNoname3 got 3
+for `tcela-6` with them, and 5 for `t.mpg` up to its last frame, where the
+file ends after a first field; without them `tcela-6` reached 28 and
+`t.mpg` 255.
 
 ## 22. H.264 keeps one decoder when the reference count changes (0020)
 

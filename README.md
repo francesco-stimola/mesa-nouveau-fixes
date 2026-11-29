@@ -422,6 +422,54 @@ before. Below, the conformance stream sony-ct1; the left side also lacks
        alt="Two dancers on a stage. Without 0021 the frames coded as fields break up into coloured blocks and stripes, so the picture comes and goes; with 0021 it is clean. Largest difference from software decoding: 218 levels without 0021, 3 with it.">
 </p>
 
+<a id="0030-0033--mpeg-2-on-vp2"></a>
+
+#### 0030–0033 · MPEG-2 on VP2 comes out wrong, by **MrNoname3**
+
+**These four patches are MrNoname3's work.** **MrNoname3** ran
+[check 21](docs/TESTING.md#21-mpeg-2-decodes-within-the-idct-tolerance-0019-0021)
+on a GeForce 9800 GT (G92) and found VP2 far outside the tolerance, with or
+without the other patches here: in every conformance stream the P and B
+frames differed from software decoding by 25 to 255 levels, and field
+pictures came out as garbage. **MrNoname3** found four bugs, older than
+this repository, and fixed them, comparing nouveau's macroblock entries
+with those of NVIDIA's driver on the same streams where the code left the
+hardware unclear:
+
+- 0030: non-intra blocks were dequantised with the intra formula, without
+  the `sign(QF)` term of ISO/IEC 13818-2 7.4.2.3, so every P and B picture
+  drifted by half a quantiser step;
+- 0031: in field pictures the bitstream parser never added the motion
+  vectors to their predictors, so every vector was zero or stale, and VP2
+  was never told it was decoding a field; the second field of a frame is
+  worked out as 0021 does on VP3 to VP5;
+- 0032: dual prime vectors were taken for frame vectors and the
+  differential vector was dropped; the driver now derives the vectors for
+  the other parity (7.6.3.6);
+- 0033: a skipped macroblock took the entry of the one before it, instead
+  of a zero vector in P pictures and the vectors before it with frame or
+  same-parity field prediction in B pictures (7.6.6), and P macroblocks
+  without vectors predicted from the wrong field in field pictures.
+
+With all four, the I frames stay within 1 level of FFmpeg with
+`-idct simple` and the P and B frames within 5, on every conformance stream
+VP2 decodes but `att_mismatch`, at 30 as on the GT 240M, and
+`teracom_vlc4`, which NVIDIA's driver gets wrong too on a GeForce 210;
+nothing gives GPU errors. **MrNoname3**'s largest differences in Y on the
+9800 GT, for `t.mpg` up to its last frame, where the file ends after a
+first field:
+
+| Stream | What it has | Without 0030–0033 | With them |
+|---|---|---|---|
+| tcela-6-slices (check 21) | frame pictures | P 25, B 28 | **P 2, B 3** |
+| sony-ct1 to ct4 | field pictures | 213 to 228 | **2 to 3** |
+| tcela-8-fp-dp | field pictures, dual prime | P 255 | **P 3** |
+| Tek-5-long | skipped macroblocks in B pictures | P 245, B 240 | **P 4, B 3** |
+| t.mpg (check 21) | field pictures, bottom field first | 255 | **5** |
+
+As for 0022 to 0028, there are no before/after GIFs: there is no VP2 card
+here to record them.
+
 #### 0007 · Converted pictures turn green and magenta
 
 Players that cannot use the decoded surfaces directly ask VA-API to convert
@@ -550,6 +598,10 @@ distributions, their own patches included.
 | [0027](#0022-0028--h264-on-vp2) | nouveau: keep each vp2 H.264 reference in its place in the reference tables | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0028](#0022-0028--h264-on-vp2) | nouveau: let PBSP and PVP2 work on consecutive vp2 H.264 frames at once | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0029](#0029--converted-pictures-lose-detail) | vl/compositor: don't weave progressive buffers in YUV conversions | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
+| [0030](#0030-0033--mpeg-2-on-vp2) | nouveau: dequantise non-intra MPEG-2 blocks on vp2 as the spec says | – |
+| [0031](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 field pictures on vp2 | – |
+| [0032](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 dual prime prediction on vp2 | – |
+| [0033](#0030-0033--mpeg-2-on-vp2) | nouveau: predict skipped and vectorless MPEG-2 macroblocks right on vp2 | – |
 
 ### Which GPUs need which patches
 
@@ -594,6 +646,7 @@ and 700 models use Fermi or Maxwell chips: check the chipset.
 | 0021 | | | | ✓ | ✓ | ✓ | ✓ | |
 | 0022–0028 | | | ✓ | | | | | |
 | 0029 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| 0030–0033 | | | ✓ | | | | | |
 
 0004 fixes the OpenGL driver of every GeForce 8 to 300 GPU, so it matters
 with or without video decoding; so do 0001 and 0013, for texture clears on
@@ -626,7 +679,12 @@ progressive buffers, the frontend does what it did before. 0029 changes
 compositor code that every Mesa driver without compute video processing
 runs; it matters on nouveau with 0002, and was tested on VP4. 0022 to 0028
 change VP2 code only, which the GT 240M never runs; **MrNoname3** tested them
-on a GeForce 9800 GT.
+on a GeForce 9800 GT. 0030 to 0033 change VP2 code, and 0030 to 0032 also
+Mesa's MPEG-2 bitstream parser, which from Mesa 25.3 on only VP2 uses;
+**MrNoname3** tested them on the 9800 GT. In Mesa 25.2 the parser also
+feeds Mesa's shader MPEG-2 decoder, which older radeon GPUs and nouveau's
+NV30 family use; 0031 and 0032 change the vectors it gets for field
+pictures and dual prime, which is not tested there.
 
 On Kepler, Kush Chandak tested all ten patches on a GeForce GT 710
 (GK208B): H.264 and MPEG-2 decode at 1080p, H.264 identical to software
@@ -774,9 +832,10 @@ says what they need.
 
 ## Thanks
 
-- **MrNoname3** wrote 0022 to 0028, recorded the traces of NVIDIA's driver
-  that 0015 is based on, and tested 0002, 0005, 0006, 0011, 0014, 0015 and
-  0018 on a GeForce 9800 GT, a GeForce 210 and a GeForce GT 520M.
+- **MrNoname3** wrote 0022 to 0028 and 0030 to 0033, recorded the traces
+  of NVIDIA's driver that 0015 is based on, and tested 0002, 0005, 0006,
+  0011, 0014, 0015 and 0018 on a GeForce 9800 GT, a GeForce 210 and a
+  GeForce GT 520M.
 - **Youssef Mahmoud** reported the Brave bug that 0011 fixes, shared the
   Brave logs shown above, and tested 0001 to 0003 and 0005 to 0011 on a
   GK104.

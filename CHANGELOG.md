@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.1.0 - 2026-11-29
+
+- **0030 to 0033, MPEG-2 on VP2, by MrNoname3.** Four fixes for the VP2
+  decoder of GeForce 8, 9 and GT200 GPUs, where P and B frames differed
+  from software decoding by 25 to 255 levels and field pictures came out
+  as garbage: non-intra blocks dequantised with the intra formula, field
+  pictures without their motion vectors or field information, dual prime
+  vectors, and skipped and vectorless macroblocks. With them the I frames
+  of every MPEG-2 conformance stream VP2 decodes but two stay within 1
+  level of software decoding, and the P and B frames within 5. 0030 to
+  0032 also change Mesa's MPEG-2 bitstream parser, which in Mesa 25.2 feeds
+  Mesa's shader MPEG-2 decoder as well, for older radeon GPUs and nouveau's
+  NV30 family; that is not tested. MrNoname3 wrote and tested them on a
+  GeForce 9800 GT: thanks! They are also in
+  [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340).
+- **0021: the field after a second field starts a new frame**, as
+  MrNoname3 suggested, even when the next frame reuses the same surface at
+  once; before, it could be taken for a second field. The MPEG-2
+  conformance streams give the same results as before on the GT 240M.
+- **Debian testing** moved to Mesa 26.2.7 and now takes
+  `patches/mesa-26.2`, as unstable does; `patches/mesa-26.1` stays for
+  Debian 13 with backports.
+
 ## 2.0.0 - 2026-11-29
 
 - **0002 is now the driver series of Mesa's review.** nouveau's decoders

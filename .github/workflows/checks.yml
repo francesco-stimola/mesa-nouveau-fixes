@@ -67,7 +67,7 @@ jobs:
       matrix:
         include:
           - { name: Debian sid, image: 'debian:sid', suite: sid, patches: mesa-26.2 }
-          - { name: Debian testing, image: 'debian:testing', suite: testing, patches: mesa-26.1 }
+          - { name: Debian testing, image: 'debian:testing', suite: testing, patches: mesa-26.2 }
           - { name: Debian 13 backports, image: 'debian:trixie', suite: trixie-backports, patches: mesa-26.1 }
     container: ${{ matrix.image }}
     env:

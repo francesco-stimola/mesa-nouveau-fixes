@@ -55,14 +55,16 @@ older CPU cannot sustain at 1080p, and `mpv --hwdec=vaapi` needs a
 conversion.
 
 0002 gives nouveau's decoders progressive buffers, and the VA frontend no
-longer asks for interlaced ones. On VP3 to VP5 the video post-processor
-(PPP) writes the whole frame straight into them: bit 4 of its method 0x700
-selects field output, and 0002 clears it for progressive buffers. On VP2
-each buffer keeps an interlaced one for the decoder, which a shader on the
-3D engine weaves into it after each picture; on a GeForce 9800 GT that
-costs no measurable time. On GF100 and later GPUs video buffers can also
-be created with modifiers, which GStreamer's VA plugin asks for once
-surfaces can be exported. 0002 is four commits of
+longer asks for interlaced ones; with the other Mesa drivers, which
+already had progressive buffers, it does what it did before. On VP3 to VP5
+the video post-processor (PPP) writes the whole frame straight into them:
+bit 4 of its method 0x700 selects field output, and 0002 clears it for
+progressive buffers. On VP2 each buffer keeps an interlaced one for the
+decoder, which a shader on the 3D engine weaves into it after each
+picture; on a GeForce 9800 GT that costs no measurable time. On GF100 and
+later GPUs video buffers can also be created with modifiers, which
+GStreamer's VA plugin asks for once surfaces can be exported. 0002 is four
+commits of
 [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660)
 in Mesa's review, which also carries 0022 to 0029 and a cleanup that
 touches other drivers, left out here. **MrNoname3** tested VP2 on a GeForce 9800 GT, and VP3 to VP5 and the
@@ -202,6 +204,12 @@ Kush Chandak found this and tested the fix on a GeForce GT 710
 ([!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340)),
 with two reproducers that are now in `tests/`
 ([check 15](docs/TESTING.md#15-glclearteximage-clears-textures-0001)).
+These clears go wrong on every GPU from G80 on, Maxwell and later
+included, with or without video decoding. From Turing on (NV16x and
+later), Mesa 25.2 and later run OpenGL through Zink on NVK, Mesa's Vulkan
+driver, when the kernel is recent enough, and from Blackwell on always:
+there 0001 and 0013 only matter with nouveau's own OpenGL driver, which
+`NOUVEAU_USE_ZINK=0` selects up to Ada.
 
 0013 goes with 0001: a cleanup Dave Airlie suggested when he reviewed it,
 which fills the driver surface on the stack instead of allocating one at
@@ -246,9 +254,10 @@ costs 16–17 ms at 1080p on the GT 240M each time; without 0006 each
 teardown may hang the GPU, since the decoder may still be working. 0020
 recreates the decoder only when more references are needed. 0006 stays the
 real fix; 0020 removes one more way to hit the bug. It changes VA frontend
-code that every Mesa driver runs. Below, 20 joined 1080p parts whose
-reference count changes 19 times; the left side is release 1.9.0, which
-also lacks 0019 and 0021, both MPEG-2 only.
+code that every Mesa driver runs, VP2 included, and was tested on VP4 only.
+Below, 20 joined 1080p parts whose reference count changes 19 times; the
+left side is release 1.9.0, which also lacks 0019 and 0021, both MPEG-2
+only.
 
 <p align="center">
   <img src="assets/h264-joined.gif" width="100%"
@@ -290,8 +299,11 @@ YouTube serves it in H.264 720p60.
 
 Streams that mix field pictures with MBAFF frames, as TV broadcasts do,
 decode into blocks and garbage on VP3 to VP5: the decoder is told that every
-picture of such a stream is MBAFF coded, field pictures included. Below, an
-interlaced conformance stream.
+picture of such a stream is MBAFF coded, field pictures included. VP2
+decoders also take the flag from the stream's SPS, in their own code
+(`nv84_video_bsp.c`, `nv84_video_vp.c`), which 0010 leaves as it is;
+whether that goes wrong there is not tested. Below, an interlaced
+conformance stream.
 
 <p align="center">
   <img src="assets/h264-interlaced.gif" width="100%"
@@ -303,7 +315,9 @@ interlaced conformance stream.
 The decoder is always told that the stream is 4:2:0. **With a monochrome
 stream the GPU decodes nothing of the video**: what comes out is an old
 picture left in video memory, the same every time, unrelated to the video.
-Below, a monochrome conformance stream next to software decoding.
+VP2 decoders are always told 4:2:0 too, in their own code
+(`nv84_video_bsp.c`), which 0009 leaves as it is. Below, a monochrome
+conformance stream next to software decoding.
 
 <p align="center">
   <img src="assets/h264-monochrome.gif" width="100%"
@@ -315,9 +329,11 @@ Below, a monochrome conformance stream next to software decoding.
 On VP3 to VP5 decoders, VC-1 in Simple and Main profile, the codec of
 Windows Media Video 9 files, decodes into garbage and can hang the video
 engine. The decoder expects a start code in front of every picture, and
-only Advanced profile streams carry one. Below, the first 15 frames of
-FFmpeg's VC-1 Main conformance stream SMM0015: without 0014 the video engine
-hangs on frame 16; with 0014 all 25 frames match software decoding.
+only Advanced profile streams carry one. 0014 was tested on the GT 240M
+and by **MrNoname3** on a GeForce 210 and a Fermi GeForce GT 520M. Below,
+the first 15 frames of FFmpeg's VC-1 Main conformance stream SMM0015:
+without 0014 the video engine hangs on frame 16; with 0014 all 25 frames
+match software decoding.
 
 <p align="center">
   <img src="assets/vc1-main.gif" width="100%"
@@ -357,9 +373,10 @@ On VP3 to VP5 decoders, VC-1 videos whose height is not a multiple of 16,
 1080-line ones included, go wrong at the bottom edge, and the error creeps
 up through the following frames. The decoder was given the height rounded
 up to the next 16 lines; NVIDIA's driver gives it the picture height, and
-so does 0018. At first the error is too small to see, so a third panel
-shows how far the two sides differ, 32 times over. Below, FFmpeg's 240×104
-sample `vc1-wmapro.ism`.
+so does 0018, tested on the GT 240M and by **MrNoname3** on a GeForce 210
+and a Fermi GeForce GT 520M. At first the error is too small to see, so a
+third panel shows how far the two sides differ, 32 times over. Below,
+FFmpeg's 240×104 sample `vc1-wmapro.ism`.
 
 <p align="center">
   <img src="assets/vc1-height.gif" width="100%"
@@ -394,7 +411,9 @@ error small enough to go unnoticed. 0019 puts the matrices back in order,
 the order the VDPAU frontend already uses, and every MPEG-2 conformance
 stream now stays within the tolerance. It changes VA frontend code that
 every Mesa driver runs: radeon and radeonsi read the same matrices and
-should be fixed too, which is not tested. The error is too small to see,
+should be fixed too, which is not tested. VP2 reads the matrices the same
+way: with the whole series, the I frames of **MrNoname3**'s MPEG-2 runs on a
+GeForce 9800 GT stay within 1 level. The error is too small to see,
 so a third panel shows how far the two sides differ, 16 times over. Below,
 the "flower garden" stream of the conformance suite (tek-5-long); the left
 side is release 1.9.0, which also lacks 0020 and 0021, neither of which
@@ -415,7 +434,8 @@ flag that is always 0 in field pictures, so it took every bottom field for
 the second one. 0021 takes a field for the second one when it follows the
 other field of the same frame, and, as **MrNoname3** suggested, the field
 after a second one starts a new frame even when it reuses the same surface
-at once. Streams with the top field first decode as before. Below, the
+at once. Streams with the top field first decode as before. 0021 was
+tested on VP4 only. Below, the
 conformance stream sony-ct1; the left side also lacks 0020, which is H.264
 only.
 
@@ -469,6 +489,12 @@ first field:
 | Tek-5-long | skipped macroblocks in B pictures | P 245, B 240 | **P 4, B 3** |
 | t.mpg (check 21) | field pictures, bottom field first | 255 | **5** |
 
+0030 to 0032 also change Mesa's MPEG-2 bitstream parser, which from Mesa
+25.3 on only VP2 uses. In Mesa 25.2 it also feeds Mesa's shader MPEG-2
+decoder, which older radeon GPUs and nouveau's NV30 family use; 0031 and
+0032 change the vectors it gets for field pictures and dual prime, which is
+not tested there.
+
 All four are in review in
 [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340),
 with **MrNoname3** as their author. As for 0022 to 0028, there are no
@@ -496,6 +522,8 @@ since then every converted line blended two lines of the frame, and the
 luma fell to 36 dB PSNR. 0029 reads progressive sources as they are, and
 the converted frames match software decoding again
 ([check 10](docs/TESTING.md#10-conversion-to-three-plane-formats-keeps-the-colours-0007-0029)).
+Every Mesa driver without compute video processing runs this code, but
+only nouveau's buffers changed with 0002; 0029 was tested on VP4.
 The loss is hard to see by eye, so a third panel shows the difference.
 
 <p align="center">
@@ -652,45 +680,7 @@ and 700 models use Fermi or Maxwell chips: check the chipset.
 | 0029 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | 0030–0033 | | | ✓ | | | | | |
 
-0004 fixes the OpenGL driver of every GeForce 8 to 300 GPU, so it matters
-with or without video decoding; so do 0001 and 0013, for texture clears on
-every GPU from G80 on, Maxwell and later included, and 0012, for the same
-clears on the NV30 and NV40 families. From Turing on (NV16x and later),
-Mesa 25.2 and later run OpenGL through Zink on NVK, Mesa's Vulkan driver,
-when the kernel is recent enough, and from Blackwell on always: there 0001
-and 0013 only matter with nouveau's own OpenGL driver, which
-`NOUVEAU_USE_ZINK=0` selects up to Ada. 0003 changes code every nouveau GPU
-runs; the failure it fixes shows up when a program re-creates a video
-decoder. VP2 GPUs set the two parameters 0009 and 0010 correct in the same
-way, in their own decoder code (`nv84_video_bsp.c`, `nv84_video_vp.c`);
-these patches leave it alone, since there was no VP2 GPU to test them on.
-0011 changes code that every GF100 and later GPU runs, but the frames it
-lets through come from nouveau's video decoder, which Maxwell and later
-lack; it was tested on Kepler. 0014, 0015 and 0018 change code that every
-VP3 to VP5 decoder shares; they were tested on VP4, on the GT 240M, and
-by **MrNoname3** on a GeForce 210 and a Fermi GeForce GT 520M. 0015 decodes
-interlaced VC-1 only on GT21x and Fermi for now and refuses it elsewhere.
-0016 changes code
-every nouveau GPU runs, but only video export reads the size it sets.
-0017 changes the profile list of every GPU nouveau decodes H.264 on, VP2
-included. 0019 and 0020 change VA frontend code that every Mesa driver
-runs, AMD's included, and reach VP2 too: VP2 reads the quantiser matrices
-the same way, so 0019 should fix it as well. Both were tested on VP4 only.
-0021 changes MPEG-2 code that every VP3 to VP5 decoder shares; it was
-tested on VP4. 0002 changes the decoders of VP2 to VP5 and VA frontend code
-that every Mesa driver runs; with the other drivers, which already had
-progressive buffers, the frontend does what it did before. 0029 changes
-compositor code that every Mesa driver without compute video processing
-runs; it matters on nouveau with 0002, and was tested on VP4. 0022 to 0028
-change VP2 code only, which the GT 240M never runs; **MrNoname3** tested them
-on a GeForce 9800 GT. 0030 to 0033 change VP2 code, and 0030 to 0032 also
-Mesa's MPEG-2 bitstream parser, which from Mesa 25.3 on only VP2 uses;
-**MrNoname3** tested them on the 9800 GT. In Mesa 25.2 the parser also
-feeds Mesa's shader MPEG-2 decoder, which older radeon GPUs and nouveau's
-NV30 family use; 0031 and 0032 change the vectors it gets for field
-pictures and dual prime, which is not tested there.
-
-On Kepler, Kush Chandak tested all ten patches on a GeForce GT 710
+On Kepler, Kush Chandak tested the first ten patches on a GeForce GT 710
 (GK208B): H.264 and MPEG-2 decode at 1080p, H.264 identical to software
 decoding, with no kernel errors. Kepler also needs two kernel fixes:
 since Linux 6.2 the video engines fault on the first frame, and since

@@ -413,9 +413,11 @@ of the conformance streams and two of FFmpeg's samples. The decoder must
 know which field of a frame comes second, and nouveau worked it out from a
 flag that is always 0 in field pictures, so it took every bottom field for
 the second one. 0021 takes a field for the second one when it follows the
-other field of the same frame. Streams with the top field first decode as
-before. Below, the conformance stream sony-ct1; the left side also lacks
-0020, which is H.264 only.
+other field of the same frame, and, as **MrNoname3** suggested, the field
+after a second one starts a new frame even when it reuses the same surface
+at once. Streams with the top field first decode as before. Below, the
+conformance stream sony-ct1; the left side also lacks 0020, which is H.264
+only.
 
 <p align="center">
   <img src="assets/mpeg2-fields.gif" width="100%"
@@ -467,8 +469,10 @@ first field:
 | Tek-5-long | skipped macroblocks in B pictures | P 245, B 240 | **P 4, B 3** |
 | t.mpg (check 21) | field pictures, bottom field first | 255 | **5** |
 
-As for 0022 to 0028, there are no before/after GIFs: there is no VP2 card
-here to record them.
+All four are in review in
+[!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340),
+with **MrNoname3** as their author. As for 0022 to 0028, there are no
+before/after GIFs: there is no VP2 card here to record them.
 
 #### 0007 · Converted pictures turn green and magenta
 
@@ -598,10 +602,10 @@ distributions, their own patches included.
 | [0027](#0022-0028--h264-on-vp2) | nouveau: keep each vp2 H.264 reference in its place in the reference tables | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0028](#0022-0028--h264-on-vp2) | nouveau: let PBSP and PVP2 work on consecutive vp2 H.264 frames at once | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0029](#0029--converted-pictures-lose-detail) | vl/compositor: don't weave progressive buffers in YUV conversions | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
-| [0030](#0030-0033--mpeg-2-on-vp2) | nouveau: dequantise non-intra MPEG-2 blocks on vp2 as the spec says | – |
-| [0031](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 field pictures on vp2 | – |
-| [0032](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 dual prime prediction on vp2 | – |
-| [0033](#0030-0033--mpeg-2-on-vp2) | nouveau: predict skipped and vectorless MPEG-2 macroblocks right on vp2 | – |
+| [0030](#0030-0033--mpeg-2-on-vp2) | nouveau: dequantise non-intra MPEG-2 blocks on vp2 as the spec says | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0031](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 field pictures on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0032](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 dual prime prediction on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0033](#0030-0033--mpeg-2-on-vp2) | nouveau: predict skipped and vectorless MPEG-2 macroblocks right on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 
 ### Which GPUs need which patches
 
@@ -832,10 +836,10 @@ says what they need.
 
 ## Thanks
 
-- **MrNoname3** wrote 0022 to 0028 and 0030 to 0033, recorded the traces
-  of NVIDIA's driver that 0015 is based on, and tested 0002, 0005, 0006,
-  0011, 0014, 0015 and 0018 on a GeForce 9800 GT, a GeForce 210 and a
-  GeForce GT 520M.
+- **MrNoname3** wrote 0022 to 0028 and 0030 to 0033, suggested the rule
+  0021 follows after a second field, recorded the traces of NVIDIA's
+  driver that 0015 is based on, and tested 0002, 0005, 0006, 0011, 0014,
+  0015 and 0018 on a GeForce 9800 GT, a GeForce 210 and a GeForce GT 520M.
 - **Youssef Mahmoud** reported the Brave bug that 0011 fixes, shared the
   Brave logs shown above, and tested 0001 to 0003 and 0005 to 0011 on a
   GK104.

@@ -1,4 +1,4 @@
-From 987708783f032ec7113ce6fcc2a6fa1b9a7b10c1 Mon Sep 17 00:00:00 2001
+From 23933a2c157a1ab32a84d496f61c1eed41b60332 Mon Sep 17 00:00:00 2001
 From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sun, 29 Nov 2026 17:02:49 +0100
 Subject: [PATCH 32/33] nouveau: decode MPEG-2 dual prime prediction on vp2
@@ -48,7 +48,7 @@ index 6b2cbcb4e75..350df1d68e6 100644
  }
  
 diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video_vp.c b/src/gallium/drivers/nouveau/nv50/nv84_video_vp.c
-index de8362c18d9..b4cda6088f0 100644
+index df883ff3ced..e3007caecaa 100644
 --- a/src/gallium/drivers/nouveau/nv50/nv84_video_vp.c
 +++ b/src/gallium/drivers/nouveau/nv50/nv84_video_vp.c
 @@ -249,6 +249,39 @@ static inline int16_t inverse_quantize(int16_t val, uint8_t quant, int mpeg1,
@@ -101,10 +101,10 @@ index de8362c18d9..b4cda6088f0 100644
     blocks = macrob->blocks;
     for (mask = 0x20, block_index = 0; mask > 0; mask >>= 1, block_index++) {
 diff --git a/src/gallium/include/pipe/p_video_state.h b/src/gallium/include/pipe/p_video_state.h
-index ff05a7c415d..16b9f19cb15 100644
+index 5b7f037140a..f262ef5c4e2 100644
 --- a/src/gallium/include/pipe/p_video_state.h
 +++ b/src/gallium/include/pipe/p_video_state.h
-@@ -309,6 +309,9 @@ struct pipe_mpeg12_macroblock
+@@ -307,6 +307,9 @@ struct pipe_mpeg12_macroblock
     /* see Table 7-7 in the spec */
     short PMV[2][2][2];
  

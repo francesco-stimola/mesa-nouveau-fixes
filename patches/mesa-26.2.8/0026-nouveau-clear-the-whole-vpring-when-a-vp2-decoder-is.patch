@@ -1,0 +1,45 @@
+From 332cef67f4f6930ec264839a10d8124dda135b2c Mon Sep 17 00:00:00 2001
+From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
+Date: Sat, 28 Nov 2026 14:47:55 +0100
+Subject: [PATCH] nouveau: clear the whole vpring when a vp2 decoder is created
+
+nv84_create_decoder cleared one 4 KiB row at the middle of the vpring and
+one at its end, meant for the pages PBSP and PVP2 share. The kernel rounds
+the vpring's size up to 64 KiB, so the middle clear lands past the start of
+PBSP's page and, at 1080p, misses it entirely. PVP2 also reads parts of the
+ring PBSP leaves untouched on a frame. A ring that inherits memory a
+previous decoder used then makes the first frames come out wrong: a P frame
+built on a black picture, or fields that don't match. Clear the whole ring.
+
+Generated-by: LLM
+---
+ src/gallium/drivers/nouveau/nv50/nv84_video.c | 9 ++++-----
+ 1 file changed, 4 insertions(+), 5 deletions(-)
+
+diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video.c b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+index 8dc26bbc881..b9016714e2d 100644
+--- a/src/gallium/drivers/nouveau/nv50/nv84_video.c
++++ b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+@@ -520,15 +520,14 @@ nv84_create_decoder(struct pipe_context *context,
+       mip.base.bo = dec->mbring;
+       mip.base.address = dec->mbring->offset;
+       nv50_clear_render_target_internal(context, &surf, &color, 0, 0, 1024, surf.height, false);
+-      surf.offset = dec->vpring->size / 2 - 0x1000;
++      /* PVP2 reads parts of the vpring PBSP leaves untouched */
++      surf.offset = 0;
+       surf.width = 1024;
+-      surf.height = 1;
++      surf.height = dec->vpring->size / 0x1000;
+       mip.level[0].pitch = surf.width * 4;
+       mip.base.bo = dec->vpring;
+       mip.base.address = dec->vpring->offset;
+-      nv50_clear_render_target_internal(context, &surf, &color, 0, 0, 1024, 1, false);
+-      surf.offset = dec->vpring->size - 0x1000;
+-      nv50_clear_render_target_internal(context, &surf, &color, 0, 0, 1024, 1, false);
++      nv50_clear_render_target_internal(context, &surf, &color, 0, 0, 1024, surf.height, false);
+ 
+       PUSH_SPACE(nv50->base.pushbuf, 5);
+       PUSH_REF1(nv50->base.pushbuf, dec->fence, NOUVEAU_BO_VRAM | NOUVEAU_BO_RDWR);
+-- 
+2.56.0
+

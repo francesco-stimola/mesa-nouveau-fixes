@@ -593,10 +593,12 @@ what Ubuntu 24.04 ships), Mesa 25.3 ([`patches/mesa-25.3`](patches/mesa-25.3),
 Fedora 43), Mesa 26.0 ([`patches/mesa-26.0`](patches/mesa-26.0), Ubuntu
 26.04 until December 2026), Mesa 26.1
 ([`patches/mesa-26.1`](patches/mesa-26.1), Debian 13 backports), Mesa 26.2
-([`patches/mesa-26.2`](patches/mesa-26.2), Ubuntu 26.04, Debian testing and
-unstable, Fedora 44 and 45) and Mesa main
-([`patches/mesa-main`](patches/mesa-main), for upstream review, without the
-patches Mesa has merged). They apply
+up to 26.2.7 ([`patches/mesa-26.2`](patches/mesa-26.2), Ubuntu 26.04 and
+Debian testing), Mesa 26.2.8 ([`patches/mesa-26.2.8`](patches/mesa-26.2.8),
+Debian unstable, Fedora 44 and 45) and Mesa main
+([`patches/mesa-main`](patches/mesa-main), for upstream review). The last
+two leave out the patches that Mesa already has: 26.2.8 has 0001, 0003,
+0004, 0007 to 0010 and 0012, and main also 0013. They apply
 with `git am` or `patch -p1`, without fuzz, to the Mesa source of these
 distributions, their own patches included.
 

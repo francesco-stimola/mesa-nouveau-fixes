@@ -34,14 +34,18 @@ Each distribution ships its own Mesa version, and each folder in
 |---|---|---|---|
 | Ubuntu 24.04 and 26.04, and distributions based on them | 25.2, 26.2 | [the PPA](#ubuntu-the-ppa) | – |
 | Debian 13 with backports | 26.1 | [rebuild Debian's packages](#debian) | `mesa-26.1` |
-| Debian testing and unstable | 26.2 | [rebuild Debian's packages](#debian) | `mesa-26.2` |
+| Debian testing | 26.2.7 | [rebuild Debian's packages](#debian) | `mesa-26.2` |
+| Debian unstable | 26.2.8 | [rebuild Debian's packages](#debian) | `mesa-26.2.8` |
 | Fedora 43 | 25.3 | [rebuild Fedora's packages](#fedora) | `mesa-25.3` |
-| Fedora 44 and 45 | 26.2 | [rebuild Fedora's packages](#fedora) | `mesa-26.2` |
+| Fedora 44 and 45 | 26.2.8 | [rebuild Fedora's packages](#fedora) | `mesa-26.2.8` |
 | any | | [try the VA driver without installing](#try-it-without-installing) | the nearest |
 
 Debian 13 itself ships Mesa 25.0, which no folder fits: its backports have
 26.1. `vainfo` shows the Mesa version a system has, as in
 `Mesa Gallium driver 26.2.6 for NVA5`.
+
+Mesa 26.2.8 already has eight of the patches: up to 26.2.7 use `mesa-26.2`,
+from 26.2.8 on `mesa-26.2.8`, which leaves those out.
 
 ### Ubuntu: the PPA
 
@@ -94,8 +98,9 @@ sudo apt build-dep -t trixie-backports mesa
 ./scripts/build-debian-package.sh patches/mesa-26.1 trixie-backports
 ```
 
-On Debian testing and unstable, `sudo apt build-dep mesa`, then
-`./scripts/build-debian-package.sh patches/mesa-26.2`.
+On Debian testing, `sudo apt build-dep mesa`, then
+`./scripts/build-debian-package.sh patches/mesa-26.2`; on Debian unstable,
+the same with `patches/mesa-26.2.8`.
 
 The packages end up in `mesa-nvfix`, and the script ends with the
 `sudo apt install` command for the ones the system has: run it. Their
@@ -121,7 +126,7 @@ From a clone of this repository, on Fedora 44 or 45:
 
 ```sh
 sudo dnf install rpm-build dnf-plugins-core
-./scripts/build-fedora-package.sh patches/mesa-26.2
+./scripts/build-fedora-package.sh patches/mesa-26.2.8
 ```
 
 On Fedora 43, use `patches/mesa-25.3`. The script asks for sudo once, to
@@ -129,7 +134,7 @@ install the build dependencies of the source package it downloaded. The
 packages end up in
 `mesa-nvfix/rpmbuild/RPMS`, and the script ends with the `sudo dnf install`
 command for the ones the system has: run it. Their release ends in
-`.nvfix`, as in `26.2.6-1.fc44.nvfix`.
+`.nvfix`, as in `26.2.8-1.fc44.nvfix`.
 
 If RPM Fusion's `mesa-va-drivers-freeworld` is installed, remove it:
 `sudo dnf remove mesa-va-drivers-freeworld`. libva loads that driver before

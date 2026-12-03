@@ -1,0 +1,122 @@
+From 2085c48cd2a4f57395138c27b3151b24cf59f09d Mon Sep 17 00:00:00 2001
+From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
+Date: Sun, 29 Nov 2026 17:03:14 +0100
+Subject: [PATCH 31/33] nouveau: decode MPEG-2 field pictures on vp2
+
+Field pictures came out as garbage on VP2. The bitstream parser read the
+motion vectors of field pictures but never added them to the predictors, so
+every vector was zero or stale. VP2 also needs to be told it is decoding a
+field: the header takes the field's macroblock count, marks the second field
+of a frame in bit 0 of the word at 0x28 and is never marked progressive, and
+the macroblock entries take the field motion type where frame pictures put
+the frame motion type. A field is the second one when it follows the field
+of the other parity in the same target, as the two fields of a frame do.
+
+Generated-by: LLM
+---
+ .../auxiliary/vl/vl_mpeg12_bitstream.c        | 15 ++++++++-----
+ src/gallium/drivers/nouveau/nv50/nv84_video.h |  4 ++++
+ .../drivers/nouveau/nv50/nv84_video_vp.c      | 21 ++++++++++++++++---
+ 3 files changed, 32 insertions(+), 8 deletions(-)
+
+diff --git a/src/gallium/auxiliary/vl/vl_mpeg12_bitstream.c b/src/gallium/auxiliary/vl/vl_mpeg12_bitstream.c
+index 7a9e413cc6c..6b2cbcb4e75 100644
+--- a/src/gallium/auxiliary/vl/vl_mpeg12_bitstream.c
++++ b/src/gallium/auxiliary/vl/vl_mpeg12_bitstream.c
+@@ -683,15 +683,20 @@ motion_vector_field(struct vl_mpg12_bs *bs, int s, struct pipe_mpeg12_macroblock
+    short dmvector[2], delta[2];
+ 
+    if (mb->macroblock_modes.bits.field_motion_type == PIPE_MPEG12_MO_TYPE_16x8) {
+-      mb->motion_vertical_field_select |= vl_vlc_get_uimsbf(&bs->vlc, 1) << s;
+-      motion_vector(bs, 0, s, dmv, delta, dmvector);
+-
+-      mb->motion_vertical_field_select |= vl_vlc_get_uimsbf(&bs->vlc, 1) << (s + 2);
+-      motion_vector(bs, 1, s, dmv, delta, dmvector);
++      for (int r = 0; r < 2; ++r) {
++         mb->motion_vertical_field_select |= vl_vlc_get_uimsbf(&bs->vlc, 1) << (s + 2 * r);
++         motion_vector(bs, r, s, dmv, delta, dmvector);
++         mb->PMV[r][s][0] = wrap(mb->PMV[r][s][0] + delta[0], bs->desc->f_code[s][0]);
++         mb->PMV[r][s][1] = wrap(mb->PMV[r][s][1] + delta[1], bs->desc->f_code[s][1]);
++      }
+    } else {
+       if (!dmv)
+          mb->motion_vertical_field_select |= vl_vlc_get_uimsbf(&bs->vlc, 1) << s;
+       motion_vector(bs, 0, s, dmv, delta, dmvector);
++      mb->PMV[0][s][0] = wrap(mb->PMV[0][s][0] + delta[0], bs->desc->f_code[s][0]);
++      mb->PMV[0][s][1] = wrap(mb->PMV[0][s][1] + delta[1], bs->desc->f_code[s][1]);
++      mb->PMV[1][s][0] = mb->PMV[0][s][0];
++      mb->PMV[1][s][1] = mb->PMV[0][s][1];
+    }
+ }
+ 
+diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video.h b/src/gallium/drivers/nouveau/nv50/nv84_video.h
+index 3ae439cdf2f..3b57f7d3bb3 100644
+--- a/src/gallium/drivers/nouveau/nv50/nv84_video.h
++++ b/src/gallium/drivers/nouveau/nv50/nv84_video.h
+@@ -121,6 +121,10 @@ struct nv84_decoder {
+    const int *zscan;
+    uint8_t mpeg12_intra_matrix[64];
+    uint8_t mpeg12_non_intra_matrix[64];
++   /* Target and structure of the last MPEG-2 picture, to tell the second
++    * field of a frame from the first one. */
++   struct nv84_video_buffer *mpeg12_last_target;
++   unsigned mpeg12_last_structure;
+ };
+ 
+ static inline uint32_t mb(uint32_t coord)
+diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video_vp.c b/src/gallium/drivers/nouveau/nv50/nv84_video_vp.c
+index 54e852aa286..df883ff3ced 100644
+--- a/src/gallium/drivers/nouveau/nv50/nv84_video_vp.c
++++ b/src/gallium/drivers/nouveau/nv50/nv84_video_vp.c
+@@ -283,7 +283,9 @@ nv84_decoder_vp_mpeg12_mb(struct nv84_decoder *dec,
+    if (macrob->macroblock_modes.bits.dct_type)
+       info.unk4 |= 0x20;
+    info.unk5 = (macrob->motion_vertical_field_select << 4) |
+-      (macrob->macroblock_modes.value & 0xf);
++      (desc->picture_structure == PIPE_MPEG12_PICTURE_STRUCTURE_FRAME ?
++       macrob->macroblock_modes.bits.frame_motion_type :
++       macrob->macroblock_modes.bits.field_motion_type);
+    info.coded_block_pattern = macrob->coded_block_pattern;
+    if (motion) {
+       memcpy(info.PMV, macrob->PMV, sizeof(info.PMV));
+@@ -504,6 +506,7 @@ nv84_decoder_vp_mpeg12(struct nv84_decoder *dec,
+       { dec->mpeg12_bo, NOUVEAU_BO_RDWR | NOUVEAU_BO_GART },
+    };
+    int i, num_refs = ARRAY_SIZE(bo_refs);
++   bool second_field;
+    struct mpeg12_header header = {0};
+    struct nv50_miptree *y = nv50_miptree(dest->resources[0]);
+    struct nv50_miptree *uv = nv50_miptree(dest->resources[1]);
+@@ -521,15 +524,27 @@ nv84_decoder_vp_mpeg12(struct nv84_decoder *dec,
+    header.luma_bottom_size = y->layer_stride;
+    header.chroma_top_size = uv->layer_stride;
+    header.mbs = mb(dec->base.width) * mb(dec->base.height);
++   if (desc->picture_structure != PIPE_MPEG12_PICTURE_STRUCTURE_FRAME)
++      header.mbs /= 2;
+    header.mb_info_size = dec->mpeg12_mb_info - dec->mpeg12_bo->map - 0x100;
+    header.mb_width_minus1 = mb(dec->base.width) - 1;
+    header.mb_height_minus1 = mb(dec->base.height) - 1;
+    header.width = align(dec->base.width, 16);
+    header.height = align(dec->base.height, 16);
+-   header.progressive = desc->frame_pred_frame_dct;
++   header.progressive = desc->frame_pred_frame_dct &&
++      desc->picture_structure == PIPE_MPEG12_PICTURE_STRUCTURE_FRAME;
+    header.frames = 1 + (desc->ref[0] != NULL) + (desc->ref[1] != NULL);
+    header.picture_structure = desc->picture_structure;
+-   header.unk28 = 0x50100;
++   /* The two fields of a frame are decoded one after the other into the same
++    * target, so the second one follows the first field of the other parity. */
++   second_field = desc->picture_structure != PIPE_MPEG12_PICTURE_STRUCTURE_FRAME &&
++      dec->mpeg12_last_target == dest &&
++      dec->mpeg12_last_structure != PIPE_MPEG12_PICTURE_STRUCTURE_FRAME &&
++      dec->mpeg12_last_structure != desc->picture_structure;
++   dec->mpeg12_last_target = dest;
++   dec->mpeg12_last_structure = second_field ? PIPE_MPEG12_PICTURE_STRUCTURE_FRAME :
++      desc->picture_structure;
++   header.unk28 = 0x50100 | second_field;
+ 
+    memcpy(dec->mpeg12_bo->map, &header, sizeof(header));
+ 
+-- 
+2.56.0
+

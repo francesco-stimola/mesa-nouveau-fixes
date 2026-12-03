@@ -1,0 +1,40 @@
+From ff991bd91375607e1a9893d0e6dd07766d138c7c Mon Sep 17 00:00:00 2001
+From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
+Date: Sat, 28 Nov 2026 14:47:55 +0100
+Subject: [PATCH] nouveau: wait for the video engines before destroying a vp2
+ decoder
+
+nv84_decoder_destroy dropped the buffers the BSP and VP engines read,
+then their objects and channels, while the engines could still be
+decoding: the BSP then read a freed page and its channel never idled.
+Wait for the buffers the engines use before tearing the decoder down.
+
+Generated-by: LLM
+---
+ src/gallium/drivers/nouveau/nv50/nv84_video.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video.c b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+index 81e91b73f14..f49119ffa65 100644
+--- a/src/gallium/drivers/nouveau/nv50/nv84_video.c
++++ b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+@@ -258,6 +258,16 @@ static void
+ nv84_decoder_destroy(struct pipe_video_codec *decoder)
+ {
+    struct nv84_decoder *dec = (struct nv84_decoder *)decoder;
++   struct nouveau_screen *screen = nouveau_screen(decoder->context->screen);
++   struct nouveau_bo *busy[] = { dec->bsp_data, dec->vp_data, dec->mbring, dec->vpring,
++                                 dec->bitstream, dec->vp_params, dec->fence };
++   unsigned i;
++
++   /* The engines may still be decoding: freeing what they read and removing
++    * their objects from under them leaves them hung, so wait for them first. */
++   for (i = 0; i < ARRAY_SIZE(busy); ++i)
++      if (busy[i])
++         BO_WAIT(screen, busy[i], NOUVEAU_BO_RDWR, dec->client);
+ 
+    nouveau_bo_ref(NULL, &dec->bsp_fw);
+    nouveau_bo_ref(NULL, &dec->bsp_data);
+-- 
+2.56.0
+

@@ -1,0 +1,36 @@
+From bab20b9695bfbcee004bb16b646e2597399a3dad Mon Sep 17 00:00:00 2001
+From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
+Date: Sat, 28 Nov 2026 14:47:55 +0100
+Subject: [PATCH] nouveau: zero the vp2 decoder's ring surface before clearing
+ it
+
+nv84_create_decoder zeroes parts of its H.264 macroblock and VP rings
+through an nv50_surface it fills in over a miptree made up around each
+ring's bo, both on the stack. The clear also reads fields the decoder
+leaves unset, such as the miptree's layer stride, 3D layout and
+multisample mode, so they came from whatever the stack held. Zero the
+miptree and surface before filling them in, and make the miptree a 2D
+texture, since a zeroed target is PIPE_BUFFER, which the clear rejects.
+
+Generated-by: LLM
+---
+ src/gallium/drivers/nouveau/nv50/nv84_video.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video.c b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+index 8d0ddd17993..81e91b73f14 100644
+--- a/src/gallium/drivers/nouveau/nv50/nv84_video.c
++++ b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+@@ -493,6 +493,9 @@ nv84_create_decoder(struct pipe_context *context,
+        * of doing this... perhaps makes sense to just copy the relevant logic
+        * here. */
+       color.f[0] = color.f[1] = color.f[2] = color.f[3] = 0;
++      memset(&surf, 0, sizeof(surf));
++      memset(&mip, 0, sizeof(mip));
++      mip.base.base.target = PIPE_TEXTURE_2D;
+       surf.offset = dec->frame_size;
+       surf.width = 64;
+       surf.height = (templ->max_references + 1) * dec->frame_mbs / 4;
+-- 
+2.56.0
+

@@ -1,0 +1,46 @@
+From 66130cf850ccaa3e4eefce35e7f4067b802a6346 Mon Sep 17 00:00:00 2001
+From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
+Date: Sat, 28 Nov 2026 14:47:55 +0100
+Subject: [PATCH] nouveau: clear only the mbring the vp2 decoder allocated
+
+nv84_create_decoder sizes the mbring by the stream's reference count, then
+clears 4760 rows of it whatever its size. With few references (3 for a 720p
+YouTube-style stream) the clear runs past the end of the buffer: an RT_FAULT
+on PAGE_NOT_PRESENT, and PGRAPH hangs soon after. Clear the size it just
+computed instead, in 4 KiB rows: the clear stops at 8192 rows, which 256-byte
+rows pass at 1080p with four references. Rounding the last row up stays
+within the mbring's 0x2000 bytes of slack.
+
+Generated-by: LLM
+---
+ src/gallium/drivers/nouveau/nv50/nv84_video.c | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video.c b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+index f49119ffa65..8dc26bbc881 100644
+--- a/src/gallium/drivers/nouveau/nv50/nv84_video.c
++++ b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+@@ -507,8 +507,9 @@ nv84_create_decoder(struct pipe_context *context,
+       memset(&mip, 0, sizeof(mip));
+       mip.base.base.target = PIPE_TEXTURE_2D;
+       surf.offset = dec->frame_size;
+-      surf.width = 64;
+-      surf.height = (templ->max_references + 1) * dec->frame_mbs / 4;
++      surf.width = 1024;
++      surf.height = DIV_ROUND_UP((templ->max_references + 1) * dec->frame_mbs * 0x40,
++                                 0x1000);
+       surf.depth = 1;
+       surf.base.format = PIPE_FORMAT_B8G8R8A8_UNORM;
+       surf.base.level = 0;
+@@ -518,7 +519,7 @@ nv84_create_decoder(struct pipe_context *context,
+       mip.base.domain = NOUVEAU_BO_VRAM;
+       mip.base.bo = dec->mbring;
+       mip.base.address = dec->mbring->offset;
+-      nv50_clear_render_target_internal(context, &surf, &color, 0, 0, 64, 4760, false);
++      nv50_clear_render_target_internal(context, &surf, &color, 0, 0, 1024, surf.height, false);
+       surf.offset = dec->vpring->size / 2 - 0x1000;
+       surf.width = 1024;
+       surf.height = 1;
+-- 
+2.56.0
+

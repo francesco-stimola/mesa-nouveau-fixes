@@ -591,9 +591,10 @@ with every patch but 0019 and 0021 on the left, against FFmpeg with
 Each patch exists for Mesa 25.2 ([`patches/mesa-25.2`](patches/mesa-25.2),
 what Ubuntu 24.04 ships), Mesa 25.3 ([`patches/mesa-25.3`](patches/mesa-25.3),
 Fedora 43), Mesa 26.0 ([`patches/mesa-26.0`](patches/mesa-26.0), Ubuntu
-26.04), Mesa 26.1 ([`patches/mesa-26.1`](patches/mesa-26.1),
-Debian 13 backports), Mesa 26.2 ([`patches/mesa-26.2`](patches/mesa-26.2),
-Debian testing and unstable, Fedora 44 and 45) and Mesa main
+26.04 until December 2026), Mesa 26.1
+([`patches/mesa-26.1`](patches/mesa-26.1), Debian 13 backports), Mesa 26.2
+([`patches/mesa-26.2`](patches/mesa-26.2), Ubuntu 26.04, Debian testing and
+unstable, Fedora 44 and 45) and Mesa main
 ([`patches/mesa-main`](patches/mesa-main), for upstream review, without the
 patches Mesa has merged). They apply
 with `git am` or `patch -p1`, without fuzz, to the Mesa source of these

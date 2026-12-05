@@ -511,30 +511,34 @@ by more than 2 from the reference decoder, so P and B frames drift by a
 few levels. `tcela-6-slices` is one of the MPEG-2 conformance streams,
 `t.mpg` one of FFmpeg's samples, with field pictures and the bottom field
 first. This prints the largest difference from software decoding, in the
-Y plane, over all frames:
+Y plane, over all frames but the last:
 
 ```sh
 curl -o tcela-6.m2v https://samples.ffmpeg.org/MPEG-VOB/mpeg2dec-streams/tcela/tcela-6-slices/stream
 curl -O https://fate-suite.ffmpeg.org/mpeg2/t.mpg
 for f in tcela-6.m2v t.mpg; do
-  s=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=s=x:p=0 $f | cut -d x -f 1,2)
+  s=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 $f | head -n 1 | cut -d x -f 1,2)
   ffmpeg -v error -flags +bitexact -idct simple -i $f -an -pix_fmt nv12 -f rawvideo -y sw.nv12
   LIBVA_DRIVERS_PATH=$NVFIX ffmpeg -v error -hwaccel vaapi -hwaccel_output_format vaapi -i $f -an \
          -vf hwdownload,format=nv12 -f rawvideo -y hw.nv12
   ffmpeg -v error -f rawvideo -pix_fmt nv12 -s $s -i hw.nv12 -f rawvideo -pix_fmt nv12 -s $s -i sw.nv12 \
          -lavfi "[0]format=yuv420p[a];[1]format=yuv420p[b];[a][b]blend=all_mode=difference,signalstats,metadata=print:file=-" \
-         -f null - | grep -o 'YMAX=[0-9]*' | cut -d = -f 2 | sort -n | tail -1
+         -f null - | grep -o 'YMAX=[0-9]*' | cut -d = -f 2 | sed '$d' | sort -n | tail -1
 done
 ```
+
+The last frame of `t.mpg` comes in two packets, one field each, and
+FFmpeg's VA-API decoding fails on its second field (`hardware accelerator
+failed to decode first field`), whatever the driver; that is why the
+comparison leaves the last frame out.
 
 With 0019 and 0021 both stay at a few levels: 2 for `tcela-6`, 7 for
 `t.mpg` on a GeForce GT 240M. Without 0019 `tcela-6` reaches 23, in its
 intra frame too; without 0021 `t.mpg` goes over 200.
 
 VP2 GPUs need 0030 to 0033 as well. On a GeForce 9800 GT MrNoname3 got 3
-for `tcela-6` with them, and 5 for `t.mpg` up to its last frame, where the
-file ends after a first field; without them `tcela-6` reached 28 and
-`t.mpg` 255.
+for `tcela-6` with them, and 5 for `t.mpg`; without them `tcela-6`
+reached 28 and `t.mpg` 255.
 
 ## 22. H.264 keeps one decoder when the reference count changes (0020)
 

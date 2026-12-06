@@ -3,12 +3,16 @@ From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sat, 28 Nov 2026 14:47:55 +0100
 Subject: [PATCH] nouveau: wait for the video engines before destroying a vp2
  decoder
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 nv84_decoder_destroy dropped the buffers the BSP and VP engines read,
 then their objects and channels, while the engines could still be
 decoding: the BSP then read a freed page and its channel never idled.
 Wait for the buffers the engines use before tearing the decoder down.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  src/gallium/drivers/nouveau/nv50/nv84_video.c | 10 ++++++++++

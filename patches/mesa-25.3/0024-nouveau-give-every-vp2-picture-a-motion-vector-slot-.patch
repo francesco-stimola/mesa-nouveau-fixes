@@ -3,6 +3,9 @@ From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sat, 28 Nov 2026 14:47:55 +0100
 Subject: [PATCH] nouveau: give every vp2 picture a motion-vector slot no
  reference holds
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 PBSP stores each picture's motion vectors in a slot of mbring, where a
 later B picture reads them for direct prediction from its co-located
@@ -15,6 +18,7 @@ areas. Each picture now takes its surface's slot only when no reference
 in use holds it, and a free one otherwise; the second field of a frame
 keeps the slot of the first.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  .../drivers/nouveau/nv50/nv84_video_bsp.c     | 23 +++++++++++--------

@@ -3,6 +3,9 @@ From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sat, 28 Nov 2026 22:58:04 +0100
 Subject: [PATCH] nouveau: let PBSP and PVP2 work on consecutive vp2 H.264
  frames at once
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 The VP2 decoder ran each frame through PBSP and then PVP2 with one set of
 buffers and one semaphore, so the CPU waited for a frame to finish before
@@ -17,6 +20,7 @@ slot's semaphore before it refills the slot or frees the decoder. The 3D
 channel waits for PVP2's value in the slot's semaphore before it weaves
 the picture's fields.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  src/gallium/drivers/nouveau/nv50/nv84_video.c | 167 ++++++++++++------

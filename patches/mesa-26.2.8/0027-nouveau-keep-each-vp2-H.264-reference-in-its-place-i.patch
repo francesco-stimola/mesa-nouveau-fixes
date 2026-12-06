@@ -3,6 +3,9 @@ From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sat, 28 Nov 2026 14:47:55 +0100
 Subject: [PATCH] nouveau: keep each vp2 H.264 reference in its place in the
  reference tables
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 The motion vectors PBSP stores with a picture name its references by
 their place in the BSP and VP reference tables, and temporal direct
@@ -13,6 +16,7 @@ temporal direct came out wrong. A reference now keeps its place in both
 tables while it is one, and new ones take free places, as NVIDIA's
 driver does.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  src/gallium/drivers/nouveau/nv50/nv84_video.h |  2 ++

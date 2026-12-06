@@ -3,6 +3,9 @@ From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sat, 28 Nov 2026 14:47:55 +0100
 Subject: [PATCH] nouveau: zero the vp2 decoder's ring surface before clearing
  it
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 nv84_create_decoder zeroes parts of its H.264 macroblock and VP rings
 through an nv50_surface it fills in over a miptree made up around each
@@ -12,6 +15,7 @@ multisample mode, so they came from whatever the stack held. Zero the
 miptree and surface before filling them in, and make the miptree a 2D
 texture, since a zeroed target is PIPE_BUFFER, which the clear rejects.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  src/gallium/drivers/nouveau/nv50/nv84_video.c | 3 +++

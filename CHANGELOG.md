@@ -12,9 +12,10 @@
   the frontend's code for interlaced surfaces separately. 0029 makes its
   change in the case without deinterlacing, as asked in Mesa's review. On
   the GT 240M both give the same results as 2.1.0.
-- **Tested-by.** 0019 and 0030 to 0033 carry Łukasz Wojniłowicz's
-  `Tested-by`: check 21 on a G96 gives the same results as MrNoname3's
-  9800 GT. From Mesa 25.3 on, which has no VDPAU, 0019's message no longer
+- **Tested-by.** 0002, 0019 and 0022 to 0033 carry Łukasz Wojniłowicz's
+  `Tested-by`: on a G96, check 21 gives the same results as MrNoname3's
+  9800 GT, and check 8 finds no frame that differs in two minutes of
+  1080p H.264. From Mesa 25.3 on, which has no VDPAU, 0019's message no longer
   mentions it.
 - **Ubuntu 26.04** moved to Mesa 26.2.4: the PPA builds it with
   `patches/mesa-26.2`. No distribution here ships Mesa 26.0 any more, so
@@ -25,6 +26,9 @@
   prints the size of `t.mpg` twice, and leaves out the last frame of
   `t.mpg`, which FFmpeg's VA-API decoding gets wrong on any driver. Found
   by Łukasz Wojniłowicz.
+- **GPU clocks.** The README adds a G96 to the reasons not to change the
+  level while the desktop runs: H.264 decoding was slow and hung after a
+  change at run time, and is smooth with the level set at boot.
 - **`scripts/build-va-driver.sh`** with an empty patch folder builds Mesa
   as it is, without the `-nvfix` suffix, to compare a driver without the
   patches against one with them.

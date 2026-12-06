@@ -67,7 +67,7 @@ commits of
 [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660)
 in Mesa's review, which also carries 0022 to 0029. **MrNoname3** tested
 VP2 on a GeForce 9800 GT, and VP3 to VP5 on a GeForce 210 and a GeForce
-GT 520M; Youssef Mahmoud tested
+GT 520M; Łukasz Wojniłowicz tested VP2 on a G96, and Youssef Mahmoud
 the modifiers on a GK104. Up to 1.10.0, 0002 made a progressive copy of
 each surface in the VA frontend instead; on the GT 240M both give the same
 frames and the same Firefox CPU use. The old 0002 stays on the
@@ -119,6 +119,9 @@ speeds on the 9800 GT, with the frames kept in VA surfaces:
 | h264-1080 (30 fps) | 26.5 fps | **47.4 fps** |
 | h264-1080-25 | 27.3 fps | **48.4 fps** |
 | bbb-1080-ref4 | 26.1 fps | **46.2 fps** |
+
+On a G96, Łukasz Wojniłowicz decoded two minutes of Big Buck Bunny at 1080p
+with all seven and 0002, and no frame differs from software decoding.
 
 All seven are in review in
 [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660),
@@ -799,8 +802,10 @@ to 300) and most Kepler GPUs.
 Do not change levels while the desktop runs. Writing a level to the `pstate`
 file works most of the time, but on a GeForce GT 240M switching between levels
 when the screen went off and on twice left the GPU broken: once it hung at
-once, once it kept failing every frame of the desktop until it hung. Setting
-the level at boot avoids both.
+once, once it kept failing every frame of the desktop until it hung. On a
+G96, H.264 decoding after a change at run time was slow and ended in a hang,
+and it is smooth with the same level set at boot. Setting the level at boot
+avoids all of this.
 
 ## Testing
 
@@ -851,8 +856,9 @@ says what they need.
 - **Youssef Mahmoud** reported the Brave bug that 0011 fixes, shared the
   Brave logs shown above, and tested 0001 to 0003 and 0005 to 0011 on a
   GK104.
-- **Łukasz Wojniłowicz** tested 0019 and 0030 to 0033 on a G96, found the
-  bug in check 21 of TESTING and the encoder entries that 0034 removes.
+- **Łukasz Wojniłowicz** tested 0002, 0019 and 0022 to 0033 on a G96,
+  found the bug in check 21 of TESTING and the encoder entries that 0034
+  removes.
 
 ## License
 

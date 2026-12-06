@@ -2,6 +2,9 @@ From 72d6edb54e002f9ddd0f75da669c0caead700708 Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 28 Nov 2026 20:00:41 +0100
 Subject: [PATCH 01/12] nouveau: give video decoders progressive buffers
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 nouveau only had interlaced video buffers, which the VA frontend can
 neither export nor derive images from, so players fell back to software
@@ -23,6 +26,7 @@ later in this series.
 
 Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
 Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 ---
  .../drivers/nouveau/nouveau_vp3_video.c       |  19 ++-
  .../drivers/nouveau/nv50/nv50_context.h       |   2 +

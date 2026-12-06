@@ -2,6 +2,9 @@ From 66130cf850ccaa3e4eefce35e7f4067b802a6346 Mon Sep 17 00:00:00 2001
 From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sat, 28 Nov 2026 14:47:55 +0100
 Subject: [PATCH] nouveau: clear only the mbring the vp2 decoder allocated
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 nv84_create_decoder sizes the mbring by the stream's reference count, then
 clears 4760 rows of it whatever its size. With few references (3 for a 720p
@@ -11,6 +14,7 @@ computed instead, in 4 KiB rows: the clear stops at 8192 rows, which 256-byte
 rows pass at 1080p with four references. Rounding the last row up stays
 within the mbring's 0x2000 bytes of slack.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  src/gallium/drivers/nouveau/nv50/nv84_video.c | 7 ++++---

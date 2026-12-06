@@ -2,6 +2,9 @@ From 332cef67f4f6930ec264839a10d8124dda135b2c Mon Sep 17 00:00:00 2001
 From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sat, 28 Nov 2026 14:47:55 +0100
 Subject: [PATCH] nouveau: clear the whole vpring when a vp2 decoder is created
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 nv84_create_decoder cleared one 4 KiB row at the middle of the vpring and
 one at its end, meant for the pages PBSP and PVP2 share. The kernel rounds
@@ -11,6 +14,7 @@ ring PBSP leaves untouched on a frame. A ring that inherits memory a
 previous decoder used then makes the first frames come out wrong: a P frame
 built on a black picture, or fields that don't match. Clear the whole ring.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  src/gallium/drivers/nouveau/nv50/nv84_video.c | 9 ++++-----

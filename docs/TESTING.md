@@ -538,7 +538,7 @@ intra frame too; without 0021 `t.mpg` goes over 200.
 
 VP2 GPUs need 0030 to 0033 as well. On a GeForce 9800 GT MrNoname3 got 3
 for `tcela-6` with them, and 5 for `t.mpg`; without them `tcela-6`
-reached 28 and `t.mpg` 255.
+reached 28 and `t.mpg` 255. Łukasz Wojniłowicz got 3 and 5 on a G96.
 
 ## 22. H.264 keeps one decoder when the reference count changes (0020)
 
@@ -563,3 +563,14 @@ frontend destroys and recreates the decoder at each of the 19 changes
 with it the decoder is created once. On stock Mesa, without 0006, each
 recreation tears down a decoder that may still be working: run this check
 there only if you can reboot.
+## 23. VP2 lists no encoder (0034)
+
+VP2 only: it decodes MPEG-2 and H.264 but has no encoder.
+
+```sh
+LIBVA_DRIVERS_PATH=$NVFIX vainfo | grep -E 'MPEG2|H264'
+```
+
+With 0034 every line ends in `VAEntrypointVLD`. Without it each profile
+is listed a second time with `VAEntrypointEncSlice`, and programs that
+pick that entry fail when they create the encoder.

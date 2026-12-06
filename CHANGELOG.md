@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+- **0034, VP2 offers only decoding.** nouveau told the VA frontend that
+  VP2 supports MPEG-2 and H.264 whatever the entrypoint, so `vainfo`
+  listed `VAEntrypointEncSlice` next to every decoding profile, although
+  VP2 has no encoder. Łukasz Wojniłowicz found it on a G96. Not tested
+  yet (TESTING, check 23).
+- **0002 and 0029 as in !46660 v10.** 0002 no longer changes the VA
+  frontend: nouveau's progressive buffers are enough, and Mesa will remove
+  the frontend's code for interlaced surfaces separately. 0029 makes its
+  change in the case without deinterlacing, as asked in Mesa's review. On
+  the GT 240M both give the same results as 2.1.0.
+- **Tested-by.** 0019 and 0030 to 0033 carry Łukasz Wojniłowicz's
+  `Tested-by`: check 21 on a G96 gives the same results as MrNoname3's
+  9800 GT. From Mesa 25.3 on, which has no VDPAU, 0019's message no longer
+  mentions it.
+- **Ubuntu 26.04** moved to Mesa 26.2.4: the PPA builds it with
+  `patches/mesa-26.2`. No distribution here ships Mesa 26.0 any more, so
+  `patches/mesa-26.0` is gone.
+- **`patches/mesa-26.2.8`**, for Debian unstable and Fedora 44 and 45: the
+  patches of `mesa-26.2` without the eight that Mesa 26.2.8 already has.
+- **TESTING, check 21** works with FFmpeg 7.1 and later, where `ffprobe`
+  prints the size of `t.mpg` twice, and leaves out the last frame of
+  `t.mpg`, which FFmpeg's VA-API decoding gets wrong on any driver. Found
+  by Łukasz Wojniłowicz.
+- **`scripts/build-va-driver.sh`** with an empty patch folder builds Mesa
+  as it is, without the `-nvfix` suffix, to compare a driver without the
+  patches against one with them.
+
 ## 2.1.0 - 2026-11-29
 
 - **0030 to 0033, MPEG-2 on VP2, by MrNoname3.** Four fixes for the VP2

@@ -13,7 +13,7 @@
 [![Checks](https://github.com/francesco-stimola/mesa-nouveau-fixes/actions/workflows/checks.yml/badge.svg)](https://github.com/francesco-stimola/mesa-nouveau-fixes/actions/workflows/checks.yml)
 [![Latest release](https://img.shields.io/github/v/release/francesco-stimola/mesa-nouveau-fixes?sort=semver&label=release)](https://github.com/francesco-stimola/mesa-nouveau-fixes/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Mesa](https://img.shields.io/badge/Mesa-25.2%20%7C%2025.3%20%7C%2026.0%20%7C%2026.1%20%7C%2026.2%20%7C%20main-green.svg)](#patches)
+[![Mesa](https://img.shields.io/badge/Mesa-25.2%20%7C%2025.3%20%7C%2026.1%20%7C%2026.2%20%7C%20main-green.svg)](#patches)
 <br>
 [![PPA for Ubuntu 24.04](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.launchpad.net%2Fdevel%2F~francesco-stimola%2F%2Barchive%2Fubuntu%2Fmesa-nouveau-fixes%3Fws.op%3DgetPublishedSources%26source_name%3Dmesa%26exact_match%3Dtrue%26status%3DPublished%26distro_series%3Dhttps%3A%2F%2Fapi.launchpad.net%2Fdevel%2Fubuntu%2Fnoble&query=%24.entries%5B0%5D.source_package_version&label=PPA%2024.04&color=E95420&cacheSeconds=3600)](https://launchpad.net/~francesco-stimola/+archive/ubuntu/mesa-nouveau-fixes)
 [![PPA for Ubuntu 26.04](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.launchpad.net%2Fdevel%2F~francesco-stimola%2F%2Barchive%2Fubuntu%2Fmesa-nouveau-fixes%3Fws.op%3DgetPublishedSources%26source_name%3Dmesa%26exact_match%3Dtrue%26status%3DPublished%26distro_series%3Dhttps%3A%2F%2Fapi.launchpad.net%2Fdevel%2Fubuntu%2Fresolute&query=%24.entries%5B0%5D.source_package_version&label=PPA%2026.04&color=E95420&cacheSeconds=3600)](https://launchpad.net/~francesco-stimola/+archive/ubuntu/mesa-nouveau-fixes)
@@ -54,21 +54,20 @@ refused to export them. Firefox falls back to software decoding, which an
 older CPU cannot sustain at 1080p, and `mpv --hwdec=vaapi` needs a
 conversion.
 
-0002 gives nouveau's decoders progressive buffers, and the VA frontend no
-longer asks for interlaced ones; with the other Mesa drivers, which
-already had progressive buffers, it does what it did before. On VP3 to VP5
+0002 gives nouveau's decoders progressive buffers, which the VA frontend
+exports as it does for the other Mesa drivers. On VP3 to VP5
 the video post-processor (PPP) writes the whole frame straight into them:
 bit 4 of its method 0x700 selects field output, and 0002 clears it for
 progressive buffers. On VP2 each buffer keeps an interlaced one for the
 decoder, which a shader on the 3D engine weaves into it after each
 picture; on a GeForce 9800 GT that costs no measurable time. On GF100 and
 later GPUs video buffers can also be created with modifiers, which
-GStreamer's VA plugin asks for once surfaces can be exported. 0002 is four
+GStreamer's VA plugin asks for once surfaces can be exported. 0002 is three
 commits of
 [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660)
-in Mesa's review, which also carries 0022 to 0029 and a cleanup that
-touches other drivers, left out here. **MrNoname3** tested VP2 on a GeForce 9800 GT, and VP3 to VP5 and the
-frontend on a GeForce 210 and a GeForce GT 520M; Youssef Mahmoud tested
+in Mesa's review, which also carries 0022 to 0029. **MrNoname3** tested
+VP2 on a GeForce 9800 GT, and VP3 to VP5 on a GeForce 210 and a GeForce
+GT 520M; Youssef Mahmoud tested
 the modifiers on a GK104. Up to 1.10.0, 0002 made a progressive copy of
 each surface in the VA frontend instead; on the GT 240M both give the same
 frames and the same Firefox CPU use. The old 0002 stays on the
@@ -86,8 +85,8 @@ branch, with the rest of 1.10.0.
 
 **These seven patches are MrNoname3's work.** **MrNoname3** found the bugs in
 the VP2 decoder (`nv84_*`, GeForce 8 and 9 and GT200 GPUs), fixed them and
-tested the fixes on a GeForce 9800 GT (G92), with the patches here for
-Mesa 25.2 and 26.0 and with Mesa main:
+tested the fixes on a GeForce 9800 GT (G92), with these patches on Mesa
+25.2, 26.0 and main:
 
 - 0022: the rings were cleared through a surface on the stack with fields
   left unset, which gave `DATA_ERROR INVALID_BITFIELD` at decoder
@@ -182,6 +181,18 @@ surface and compares the two sizes.
   <img src="assets/export-size.gif" width="100%"
        alt="A terminal running va-export-size 1920 1080. Without 0016 both objects report size 0 against 2097152 and 1114112 bytes, the warning GStreamer prints for it is shown below; with 0016 both report the same sizes as the buffers.">
 </p>
+
+#### 0034 · VP2 offers an encoder it doesn't have
+
+VP2 only decodes, but nouveau told the VA frontend that it supports MPEG-2
+and H.264 without looking at whether the question was about decoding or
+encoding. So `vainfo` listed `VAEntrypointEncSlice` next to every VP2
+decoding profile, and programs that look for a hardware encoder could pick
+it and fail only when they create the encoder. 0034 checks the
+entrypoint, as nouveau already does on VP3 to VP5. Łukasz Wojniłowicz
+found the extra entries in the `vainfo` of a G96. 0034 is not tested yet:
+there is no VP2 card here
+([check 23](docs/TESTING.md#23-vp2-lists-no-encoder-0034)).
 
 ### GPU errors and freezes
 
@@ -489,6 +500,9 @@ first field:
 | Tek-5-long | skipped macroblocks in B pictures | P 245, B 240 | **P 4, B 3** |
 | t.mpg (check 21) | field pictures, bottom field first | 255 | **5** |
 
+Łukasz Wojniłowicz's check 21 on a G96 gives the same: 3 for
+tcela-6-slices and 5 for t.mpg.
+
 0030 to 0032 also change Mesa's MPEG-2 bitstream parser, which from Mesa
 25.3 on only VP2 uses. In Mesa 25.2 it also feeds Mesa's shader MPEG-2
 decoder, which older radeon GPUs and nouveau's NV30 family use; 0031 and
@@ -590,8 +604,7 @@ with every patch but 0019 and 0021 on the left, against FFmpeg with
 
 Each patch exists for Mesa 25.2 ([`patches/mesa-25.2`](patches/mesa-25.2),
 what Ubuntu 24.04 ships), Mesa 25.3 ([`patches/mesa-25.3`](patches/mesa-25.3),
-Fedora 43), Mesa 26.0 ([`patches/mesa-26.0`](patches/mesa-26.0), Ubuntu
-26.04 until December 2026), Mesa 26.1
+Fedora 43), Mesa 26.1
 ([`patches/mesa-26.1`](patches/mesa-26.1), Debian 13 backports), Mesa 26.2
 up to 26.2.7 ([`patches/mesa-26.2`](patches/mesa-26.2), Ubuntu 26.04 and
 Debian testing), Mesa 26.2.8 ([`patches/mesa-26.2.8`](patches/mesa-26.2.8),
@@ -637,6 +650,7 @@ distributions, their own patches included.
 | [0031](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 field pictures on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0032](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 dual prime prediction on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0033](#0030-0033--mpeg-2-on-vp2) | nouveau: predict skipped and vectorless MPEG-2 macroblocks right on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0034](#0034--vp2-offers-an-encoder-it-doesnt-have) | nouveau: advertise only decoding on vp2 | planned for [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 
 ### Which GPUs need which patches
 
@@ -682,6 +696,7 @@ and 700 models use Fermi or Maxwell chips: check the chipset.
 | 0022–0028 | | | ✓ | | | | | |
 | 0029 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | 0030–0033 | | | ✓ | | | | | |
+| 0034 | | | ✓ | | | | | |
 
 On Kepler, Kush Chandak tested the first ten patches on a GeForce GT 710
 (GK208B): H.264 and MPEG-2 decode at 1080p, H.264 identical to software
@@ -836,6 +851,8 @@ says what they need.
 - **Youssef Mahmoud** reported the Brave bug that 0011 fixes, shared the
   Brave logs shown above, and tested 0001 to 0003 and 0005 to 0011 on a
   GK104.
+- **Łukasz Wojniłowicz** tested 0019 and 0030 to 0033 on a G96, found the
+  bug in check 21 of TESTING and the encoder entries that 0034 removes.
 
 ## License
 

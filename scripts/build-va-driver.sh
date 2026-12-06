@@ -8,6 +8,9 @@
 # Set NVFIX_VERSION to append this project's version to the Mesa version
 # that vainfo reports, as in 25.2.8-nvfix-1.0.0.
 #
+# An empty <patch-dir> builds Mesa as it is, with its own version, to
+# compare a driver without the patches against one with them.
+#
 # The source directory is left untouched: it is copied to
 # <output-dir>/src first. The driver ends up in
 # <output-dir>/nouveau_drv_video.so.
@@ -33,12 +36,15 @@ rm -rf "$out/src" "$out/build"
 cp -a "$src" "$out/src"
 cd "$out/src"
 
+applied=0
 for p in "$patches"/*.patch; do
+   [ -e "$p" ] || continue
    echo "Applying $(basename "$p")"
    patch -p1 --forward --no-backup-if-mismatch < "$p"
+   applied=$((applied + 1))
 done
 
-echo "$(cat VERSION)-nvfix${NVFIX_VERSION:+-$NVFIX_VERSION}" > VERSION
+[ "$applied" -eq 0 ] || echo "$(cat VERSION)-nvfix${NVFIX_VERSION:+-$NVFIX_VERSION}" > VERSION
 
 # Mesa 25.3 removed VDPAU.
 vdpau=

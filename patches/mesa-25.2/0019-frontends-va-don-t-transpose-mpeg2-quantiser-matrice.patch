@@ -2,6 +2,9 @@ From 77240e0c10fbf277c478c082a9d34d73496c08bb Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 28 Nov 2026 15:19:18 +0100
 Subject: [PATCH 19/21] frontends/va: don't transpose mpeg2 quantiser matrices
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 VA-API passes the MPEG-2 quantiser matrices in zigzag scan order.
 reverse_inverse_zscan turned them into column order instead of the raster
@@ -19,6 +22,8 @@ of the standard, where they differed by up to 30. A clip with an
 asymmetric intra matrix went from 23 to 73 dB. The radeon and radeonsi
 drivers read the same matrices, so this should fix them too; not tested
 on AMD hardware.
+
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 ---
  src/gallium/frontends/va/picture_mpeg12.c | 28 ++++++-----------------
  1 file changed, 7 insertions(+), 21 deletions(-)

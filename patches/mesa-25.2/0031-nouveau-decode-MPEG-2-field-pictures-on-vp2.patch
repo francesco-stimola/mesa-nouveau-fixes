@@ -2,6 +2,9 @@ From a615894cb09007766e2aeac56b4960e736ab47ff Mon Sep 17 00:00:00 2001
 From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sun, 29 Nov 2026 17:03:14 +0100
 Subject: [PATCH 31/33] nouveau: decode MPEG-2 field pictures on vp2
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 Field pictures came out as garbage on VP2. The bitstream parser read the
 motion vectors of field pictures but never added them to the predictors, so
@@ -12,6 +15,7 @@ the macroblock entries take the field motion type where frame pictures put
 the frame motion type. A field is the second one when it follows the field
 of the other parity in the same target, as the two fields of a frame do.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  .../auxiliary/vl/vl_mpeg12_bitstream.c        | 15 ++++++++-----

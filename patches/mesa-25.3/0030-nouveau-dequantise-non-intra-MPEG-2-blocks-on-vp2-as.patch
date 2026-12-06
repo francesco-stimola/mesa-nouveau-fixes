@@ -3,6 +3,9 @@ From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sun, 29 Nov 2026 16:01:33 +0100
 Subject: [PATCH 30/33] nouveau: dequantise non-intra MPEG-2 blocks on vp2 as
  the spec says
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 The VP2 MPEG-2 path dequantised every coefficient with the intra formula,
 QF * quantiser_scale * W / 16. Non-intra blocks also take sign(QF) *
@@ -12,6 +15,7 @@ bitstream parser now passes the macroblock's quantiser_scale along with its
 blocks, and the result is clamped before it is narrowed to 16 bits, so large
 coefficients no longer wrap.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  src/gallium/auxiliary/vl/vl_mpeg12_bitstream.c  |  1 +

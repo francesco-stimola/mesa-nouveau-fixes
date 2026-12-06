@@ -4,36 +4,42 @@ Date: Sun, 29 Nov 2026 00:33:26 +0100
 Subject: [PATCH] vl/compositor: don't weave progressive buffers in YUV
  conversions
 
-set_yuv_layer() picks the weave shaders whenever the source is not
-deinterlaced with bob. They read a buffer as two fields in two layers,
-so on a progressive buffer every output line blends two lines of the
-frame. This is the path VA takes to convert or scale NV12 on drivers
-that composite with gfx shaders, such as nouveau.
+Without compute shaders, set_yuv_layer() falls through from
+VL_COMPOSITOR_NONE to the weave shaders. They read a buffer as two fields
+in two layers, so on a progressive buffer every output line blends two
+lines of the frame. This is the path VA takes to convert or scale NV12 on
+drivers that composite with gfx shaders, such as nouveau.
 
-Use the bob shaders, which sample one layer as it is, when the source
-is progressive.
+Use the bob shaders, which sample one layer as it is, for
+VL_COMPOSITOR_NONE. Only interlaced buffers reach the weave case.
 ---
- src/gallium/auxiliary/vl/vl_compositor.c | 7 ++++++-
- 1 file changed, 6 insertions(+), 1 deletion(-)
+ src/gallium/auxiliary/vl/vl_compositor.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/src/gallium/auxiliary/vl/vl_compositor.c b/src/gallium/auxiliary/vl/vl_compositor.c
-index c2bb784..a36c468 100644
+index 5705f678..bce877df 100644
 --- a/src/gallium/auxiliary/vl/vl_compositor.c
 +++ b/src/gallium/auxiliary/vl/vl_compositor.c
-@@ -400,7 +400,12 @@ set_yuv_layer(struct vl_compositor_state *s, struct vl_compositor *c,
-       FALLTHROUGH;
+@@ -386,6 +386,8 @@ set_yuv_layer(struct vl_compositor_state *s, struct vl_compositor *c,
+       break;
+ 
+    case VL_COMPOSITOR_NONE:
++      if (c->pipe_gfx_supported)
++          s->layers[layer].fs = y ? c->fs_yuv.bob.y : v ? c->fs_yuv.bob.v : c->fs_yuv.bob.uv;
+       if (c->pipe_cs_composit_supported) {
+          if (plane == VL_COMPOSITOR_PLANE_Y)
+             s->layers[layer].cs = c->cs_yuv.progressive.y;
+@@ -395,9 +397,8 @@ set_yuv_layer(struct vl_compositor_state *s, struct vl_compositor *c,
+             s->layers[layer].cs = c->cs_yuv.progressive.v;
+          else if (plane == VL_COMPOSITOR_PLANE_UV)
+             s->layers[layer].cs = c->cs_yuv.progressive.uv;
+-         break;
+       }
+-      FALLTHROUGH;
++      break;
  
     default:
--      if (c->pipe_gfx_supported)
-+      /* The weave shaders read the two fields of an interlaced buffer, the
-+       * bob ones read a single layer as it is.
-+       */
-+      if (c->pipe_gfx_supported && !buffer->interlaced)
-+          s->layers[layer].fs = y ? c->fs_yuv.bob.y : v ? c->fs_yuv.bob.v : c->fs_yuv.bob.uv;
-+      else if (c->pipe_gfx_supported)
-           s->layers[layer].fs = y ? c->fs_yuv.weave.y : v ? c->fs_yuv.weave.v : c->fs_yuv.weave.uv;
-       if (c->pipe_cs_composit_supported)
-           s->layers[layer].cs = (y) ? c->cs_yuv.weave.y : c->cs_yuv.weave.uv;
+       if (c->pipe_gfx_supported)
 -- 
 2.47.3
 

@@ -2,6 +2,9 @@ From f6c17198f6c94b5240870ab51e4cfec1c4a7a88c Mon Sep 17 00:00:00 2001
 From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
 Date: Sat, 28 Nov 2026 15:22:26 +0100
 Subject: [PATCH 19/21] frontends/va: don't transpose mpeg2 quantiser matrices
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 VA-API passes the MPEG-2 quantiser matrices in zigzag scan order.
 reverse_inverse_zscan turned them into column order instead of the raster
@@ -9,8 +12,7 @@ order of the picture description, so drivers got the transposed matrix.
 The default intra matrix is nearly symmetric, which kept the error small;
 asymmetric matrices from the stream decode visibly wrong.
 
-Use vl_zscan_normal to put the matrices back in raster order, the order
-the VDPAU frontend already passes.
+Use vl_zscan_normal to put the matrices back in raster order.
 
 Tested on a GeForce GT 240M (VP4) against FFmpeg's software decoding of
 the MPEG-2 conformance streams (ISO/IEC 13818-4) and of DVD and TV
@@ -19,6 +21,8 @@ of the standard, where they differed by up to 30. A clip with an
 asymmetric intra matrix went from 23 to 73 dB. The radeon and radeonsi
 drivers read the same matrices, so this should fix them too; not tested
 on AMD hardware.
+
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 ---
  src/gallium/frontends/va/picture_mpeg12.c | 28 ++++++-----------------
  1 file changed, 7 insertions(+), 21 deletions(-)

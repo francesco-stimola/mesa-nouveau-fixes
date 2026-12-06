@@ -3,6 +3,9 @@ From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sun, 29 Nov 2026 17:02:56 +0100
 Subject: [PATCH 33/33] nouveau: predict skipped and vectorless MPEG-2
  macroblocks right on vp2
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 A skipped macroblock got the macroblock entry of the one before it. In a P
 picture it predicts from the same place in the reference instead, and in a
@@ -12,6 +15,7 @@ picture (ISO/IEC 13818-2 7.6.6). A P macroblock without motion vectors
 now tells VP2 that it predicts from the same place in the reference, which
 it otherwise takes from the wrong field in a field picture.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  .../drivers/nouveau/nv50/nv84_video_vp.c      | 33 +++++++++++++++++++

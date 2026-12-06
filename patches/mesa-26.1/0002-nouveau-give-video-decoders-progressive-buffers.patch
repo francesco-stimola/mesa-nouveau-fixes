@@ -6,7 +6,7 @@ Subject: [PATCH 02/21] nouveau: give video decoders progressive buffers
 nouveau only had interlaced video buffers, which the VA frontend can
 neither export nor derive images from, so players fell back to software
 decoding. This replaces the progressive copy the VA frontend used to
-make, and is four commits of Mesa !46660:
+make, and is three commits of Mesa !46660:
 
 - nvc0: create video buffers with modifiers, which GStreamer's VA
   plugin asks for once surfaces can be exported;
@@ -15,14 +15,11 @@ make, and is four commits of Mesa !46660:
 - VP2: a progressive buffer keeps an interlaced one, which VP decodes
   into and reads as a reference, and after each picture the decoder
   weaves its fields into the progressive buffer with the nv50 3D
-  blitter;
-- VA frontend: no more interlaced surfaces, so the code that refused to
-  export or derive them, or copied them field by field, goes.
+  blitter.
 
-!46660 also carries 0027 and 0029, which come later in this series, and
-a commit that removes PIPE_VIDEO_CAP_SUPPORTS_PROGRESSIVE, which nothing
-queries any more. That one is a cleanup that also touches five other
-drivers, so it is left out here.
+The VA frontend keeps its code for interlaced surfaces, which it no
+longer creates for nouveau. !46660 also carries 0022 to 0029, which come
+later in this series.
 
 Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
 Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
@@ -41,10 +38,7 @@ Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
  .../drivers/nouveau/nvc0/nvc0_resource.h      |   3 +
  src/gallium/drivers/nouveau/nvc0/nvc0_video.c |  35 +++++
  .../drivers/nouveau/nvc0/nvc0_video_ppp.c     |  10 +-
- src/gallium/frontends/va/image.c              |  53 +++----
- src/gallium/frontends/va/postproc.c           |   5 +-
- src/gallium/frontends/va/surface.c            |  20 +--
- 17 files changed, 331 insertions(+), 103 deletions(-)
+ 14 files changed, 308 insertions(+), 48 deletions(-)
 
 diff --git a/src/gallium/drivers/nouveau/nouveau_vp3_video.c b/src/gallium/drivers/nouveau/nouveau_vp3_video.c
 index e21b122..7e1234f 100644
@@ -699,166 +693,3 @@ index 8a5295d..8c92b28 100644
        mt->base.status |= NOUVEAU_BUFFER_STATUS_GPU_WRITING;
     }
  }
-diff --git a/src/gallium/frontends/va/image.c b/src/gallium/frontends/va/image.c
-index fd21e2a..698ddef 100644
---- a/src/gallium/frontends/va/image.c
-+++ b/src/gallium/frontends/va/image.c
-@@ -83,7 +83,7 @@ vlVaVideoSurfaceSize(vlVaSurface *p_surf, int component,
- 
-    vl_video_buffer_adjust_size(width, height, component,
-                                pipe_format_to_chroma_format(p_surf->templat.buffer_format),
--                               p_surf->templat.interlaced);
-+                               false);
- }
- 
- VAStatus
-@@ -277,11 +277,6 @@ vlVaDeriveImage(VADriverContextP ctx, VASurfaceID surface, VAImage *image)
-       goto exit_on_error;
-    }
- 
--   if (surf->buffer->interlaced) {
--      status = VA_STATUS_ERROR_OPERATION_FAILED;
--      goto exit_on_error;
--   }
--
-    if (util_format_get_num_planes(surf->buffer->buffer_format) >= 2 &&
-        (!screen->get_video_param(screen, PIPE_VIDEO_PROFILE_UNKNOWN,
-                                          PIPE_VIDEO_ENTRYPOINT_BITSTREAM,
-@@ -429,7 +424,7 @@ vlVaGetImage(VADriverContextP ctx, VASurfaceID surface, int x, int y,
-    struct pipe_resource *view_resources[VL_NUM_COMPONENTS];
-    enum pipe_format format;
-    uint8_t *data[3];
--   unsigned pitches[3], i, j;
-+   unsigned pitches[3], i;
- 
-    if (!ctx)
-       return VA_STATUS_ERROR_INVALID_CONTEXT;
-@@ -538,27 +533,23 @@ vlVaGetImage(VADriverContextP ctx, VASurfaceID surface, int x, int y,
-       if (!view_resources[i]) continue;
-       vl_video_buffer_adjust_size(&box_w, &box_h, i,
-                                   pipe_format_to_chroma_format(surf->templat.buffer_format),
--                                  surf->templat.interlaced);
-+                                  false);
-       vl_video_buffer_adjust_size(&box_x, &box_y, i,
-                                   pipe_format_to_chroma_format(surf->templat.buffer_format),
--                                  surf->templat.interlaced);
--      for (j = 0; j < view_resources[i]->array_size; ++j) {
--         struct pipe_box box;
--         u_box_3d(box_x, box_y, j, box_w, box_h, 1, &box);
--         struct pipe_transfer *transfer;
--         uint8_t *map;
--         map = drv->pipe->texture_map(drv->pipe, view_resources[i], 0,
--                  PIPE_MAP_READ, &box, &transfer);
--         if (!map) {
--            mtx_unlock(&drv->mutex);
--            return VA_STATUS_ERROR_OPERATION_FAILED;
--         }
--         util_copy_rect((uint8_t*)(data[i] + pitches[i] * j),
--            view_resources[i]->format,
--            pitches[i] * view_resources[i]->array_size, 0, 0,
--            box.width, box.height, map, transfer->stride, 0, 0);
--         pipe_texture_unmap(drv->pipe, transfer);
-+                                  false);
-+      struct pipe_box box;
-+      u_box_2d(box_x, box_y, box_w, box_h, &box);
-+      struct pipe_transfer *transfer;
-+      uint8_t *map;
-+      map = drv->pipe->texture_map(drv->pipe, view_resources[i], 0,
-+               PIPE_MAP_READ, &box, &transfer);
-+      if (!map) {
-+         mtx_unlock(&drv->mutex);
-+         return VA_STATUS_ERROR_OPERATION_FAILED;
-       }
-+      util_copy_rect(data[i], view_resources[i]->format, pitches[i], 0, 0,
-+         box.width, box.height, map, transfer->stride, 0, 0);
-+      pipe_texture_unmap(drv->pipe, transfer);
-    }
-    if (tmp_surf.buffer)
-       tmp_surf.buffer->destroy(tmp_surf.buffer);
-@@ -589,14 +580,10 @@ vlVaUploadImage(vlVaDriver *drv, vlVaSurface *surf, vlVaBuffer *buf, VAImage *im
-       tex = view_resources[i];
- 
-       vlVaVideoSurfaceSize(surf, i, &width, &height);
--      for (unsigned j = 0; j < tex->array_size; ++j) {
--         struct pipe_box dst_box;
--         u_box_3d(0, 0, j, width, height, 1, &dst_box);
--         drv->pipe->texture_subdata(drv->pipe, tex, 0,
--                                    PIPE_MAP_WRITE, &dst_box,
--                                    data[i] + pitches[i] * j,
--                                    pitches[i] * view_resources[i]->array_size, 0);
--      }
-+      struct pipe_box dst_box;
-+      u_box_2d(0, 0, width, height, &dst_box);
-+      drv->pipe->texture_subdata(drv->pipe, tex, 0, PIPE_MAP_WRITE, &dst_box,
-+                                 data[i], pitches[i], 0);
-    }
- }
- 
-diff --git a/src/gallium/frontends/va/postproc.c b/src/gallium/frontends/va/postproc.c
-index 2862c23..c7b3228 100644
---- a/src/gallium/frontends/va/postproc.c
-+++ b/src/gallium/frontends/va/postproc.c
-@@ -461,8 +461,7 @@ vlVaApplyDeint(vlVaDriver *drv, vlVaContext *context,
-       return current;
- 
-    if (context->deint && (context->deint->video_width != current->width ||
--       context->deint->video_height != current->height ||
--       context->deint->interleaved != !current->interlaced)) {
-+       context->deint->video_height != current->height)) {
-       vl_deint_filter_cleanup(context->deint);
-       FREE(context->deint);
-       context->deint = NULL;
-@@ -471,7 +470,7 @@ vlVaApplyDeint(vlVaDriver *drv, vlVaContext *context,
-    if (!context->deint) {
-       context->deint = MALLOC(sizeof(struct vl_deint_filter));
-       if (!vl_deint_filter_init(context->deint, drv->pipe, current->width,
--                                current->height, false, false, !current->interlaced)) {
-+                                current->height, false, false, true)) {
-          FREE(context->deint);
-          context->deint = NULL;
-          return current;
-diff --git a/src/gallium/frontends/va/surface.c b/src/gallium/frontends/va/surface.c
-index d5293eb..e47f626 100644
---- a/src/gallium/frontends/va/surface.c
-+++ b/src/gallium/frontends/va/surface.c
-@@ -977,7 +977,7 @@ vlVaHandleSurfaceAllocate(vlVaDriver *drv, vlVaSurface *surface,
-          if (!surfaces[i].texture)
-             continue;
- 
--         if (i > !!surface->buffer->interlaced)
-+         if (i > 0)
-             c.f[0] = c.f[1] = c.f[2] = c.f[3] = 0.5f;
- 
-          unsigned width, height;
-@@ -1221,19 +1221,6 @@ vlVaCreateSurfaces2(VADriverContextP ctx, unsigned int format,
-       assert(0);
-    }
- 
--   if (!modifiers)
--      templat.interlaced =
--         !pscreen->get_video_param(pscreen, PIPE_VIDEO_PROFILE_UNKNOWN,
--                                   PIPE_VIDEO_ENTRYPOINT_BITSTREAM,
--                                   PIPE_VIDEO_CAP_SUPPORTS_PROGRESSIVE);
--
--#ifndef _WIN32
--   if (expected_fourcc != VA_FOURCC_NV12 || memory_attribute || prime_desc)
--#else
--   if (expected_fourcc != VA_FOURCC_NV12 || memory_attribute)
--#endif
--     templat.interlaced = false;
--
-    templat.buffer_format = VaFourccToPipeFormat(expected_fourcc);
-    templat.width = width;
-    templat.height = height;
-@@ -1409,11 +1396,6 @@ vlVaExportSurfaceHandle(VADriverContextP ctx,
-       return VA_STATUS_ERROR_INVALID_SURFACE;
-    }
- 
--   if (surf->buffer->interlaced) {
--      mtx_unlock(&drv->mutex);
--      return VA_STATUS_ERROR_INVALID_SURFACE;
--   }
--
-    surfaces = surf->buffer->get_surfaces(surf->buffer);
- 
-    usage = 0;

@@ -1,0 +1,31 @@
+From 38104cc6607812e336e67fe95e849bb9b5018cfc Mon Sep 17 00:00:00 2001
+From: Francesco Stimola <francesco-stimola@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 11:10:41 +0100
+Subject: [PATCH] nouveau: advertise only decoding on vp2
+
+nv84_screen_get_video_param() answers PIPE_VIDEO_CAP_SUPPORTED without
+looking at the entrypoint, so the VA frontend lists VAEntrypointEncSlice
+for MPEG-2 and H.264 on VP2 GPUs, which have no encoder. Applications
+that pick it only fail when they create the encoder.
+
+Check the entrypoint, as nouveau_vp3_screen_get_video_param() does.
+---
+ src/gallium/drivers/nouveau/nv50/nv84_video.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/gallium/drivers/nouveau/nv50/nv84_video.c b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+index 9dc53792..b908a747 100644
+--- a/src/gallium/drivers/nouveau/nv50/nv84_video.c
++++ b/src/gallium/drivers/nouveau/nv50/nv84_video.c
+@@ -821,7 +821,8 @@ nv84_screen_get_video_param(struct pipe_screen *pscreen,
+       return ((codec == PIPE_VIDEO_FORMAT_MPEG4_AVC &&
+                profile <= PIPE_VIDEO_PROFILE_MPEG4_AVC_HIGH) ||
+               codec == PIPE_VIDEO_FORMAT_MPEG12) &&
+-         firmware_present(pscreen, codec);
++         firmware_present(pscreen, codec) &&
++         entrypoint == PIPE_VIDEO_ENTRYPOINT_BITSTREAM;
+    case PIPE_VIDEO_CAP_MAX_WIDTH:
+    case PIPE_VIDEO_CAP_MAX_HEIGHT:
+       return 2048;
+-- 
+2.47.3

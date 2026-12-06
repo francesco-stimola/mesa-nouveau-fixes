@@ -2,6 +2,9 @@ From aedc13a5e6347f826eac0993e7c47580b288d7a9 Mon Sep 17 00:00:00 2001
 From: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
 Date: Sun, 29 Nov 2026 17:02:49 +0100
 Subject: [PATCH 32/33] nouveau: decode MPEG-2 dual prime prediction on vp2
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 Dual prime macroblocks came out as garbage on VP2. The bitstream parser
 treated a dual prime vector in a frame picture as a frame vector, though it
@@ -10,6 +13,7 @@ It now passes the differential vector on, and the driver derives the
 vectors for the fields of the other parity (ISO/IEC 13818-2 7.6.3.6) and
 hands them to VP2 in PMV[.][1], where NVIDIA's driver puts them.
 
+Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Generated-by: LLM
 ---
  .../auxiliary/vl/vl_mpeg12_bitstream.c        | 12 +++++++

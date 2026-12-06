@@ -1,0 +1,13 @@
+$ LIBVA_DRIVERS_PATH=/usr/lib64/dri vainfo
+vainfo: Driver version: Mesa Gallium driver 26.2.8 for NV96
+  VAProfileMPEG2Simple            : VAEntrypointVLD
+  VAProfileMPEG2Main              : VAEntrypointVLD
+  VAProfileNone                   : VAEntrypointVideoProc
+$ LIBVA_DRIVERS_PATH=/usr/lib64/dri-freeworld vainfo
+vainfo: Driver version: Mesa Gallium driver 26.2.8 for NV96
+  VAProfileH264ConstrainedBaseline: VAEntrypointVLD
+  VAProfileH264Main               : VAEntrypointVLD
+  VAProfileH264High               : VAEntrypointVLD
+  VAProfileNone                   : VAEntrypointVideoProc
++ decoding only, in Fedora's (MPEG-2) and
++ RPM Fusion's (H.264) packages with the patches

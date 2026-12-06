@@ -164,3 +164,16 @@ fixed counts in the comments come from two streams that repeat the
 ```sh
 python3 term-gif.py term/0020-before.txt term/0020-after.txt h264-joined.gif 0020
 ```
+
+0034's transcripts are Łukasz Wojniłowicz's `vainfo` on a G96, posted in
+[Mesa !45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340)
+and used with his permission: on the left the `mesa-26.2.8` series of 5
+December 2026, without 0034; on the right Fedora's Mesa 26.2.8 and RPM
+Fusion's mesa-freeworld, rebuilt with the patches of 6 December. Fedora's
+package builds the patent-free codecs, MPEG-2 among them, and
+mesa-freeworld only the ones its spec lists, H.264 but not MPEG-2, so each
+lists part of them.
+
+```sh
+python3 term-gif.py term/0034-before.txt term/0034-after.txt vp2-entrypoints.gif 0034
+```

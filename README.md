@@ -193,9 +193,16 @@ encoding. So `vainfo` listed `VAEntrypointEncSlice` next to every VP2
 decoding profile, and programs that look for a hardware encoder could pick
 it and fail only when they create the encoder. 0034 checks the
 entrypoint, as nouveau already does on VP3 to VP5. Łukasz Wojniłowicz
-found the extra entries in the `vainfo` of a G96. 0034 is not tested yet:
-there is no VP2 card here
-([check 23](docs/TESTING.md#23-vp2-lists-no-encoder-0034)).
+found the extra entries in the `vainfo` of a G96 and tested 0034 there
+([check 23](docs/TESTING.md#23-vp2-lists-no-encoder-0034)). Below, his
+`vainfo` before and after: on the left the patches of 5 December, without
+0034; on the right Fedora's and RPM Fusion's Mesa 26.2.8 packages rebuilt
+with all of them, which build different codecs.
+
+<p align="center">
+  <img src="assets/vp2-entrypoints.gif" width="100%"
+       alt="vainfo on a G96. Without 0034: every MPEG-2 and H.264 profile is listed twice, with VAEntrypointVLD and with VAEntrypointEncSlice, although VP2 has no encoder. With 0034, in Fedora's package (MPEG-2) and RPM Fusion's (H.264): only VAEntrypointVLD and video processing.">
+</p>
 
 ### GPU errors and freezes
 
@@ -856,9 +863,9 @@ says what they need.
 - **Youssef Mahmoud** reported the Brave bug that 0011 fixes, shared the
   Brave logs shown above, and tested 0001 to 0003 and 0005 to 0011 on a
   GK104.
-- **Łukasz Wojniłowicz** tested 0002, 0019 and 0022 to 0033 on a G96,
-  found the bug in check 21 of TESTING and the encoder entries that 0034
-  removes.
+- **Łukasz Wojniłowicz** tested 0002, 0019, 0022 to 0028 and 0030 to
+  0034 on a G96, found the bug in check 21 of TESTING and the encoder
+  entries that 0034 removes, and shared the `vainfo` output shown above.
 
 ## License
 

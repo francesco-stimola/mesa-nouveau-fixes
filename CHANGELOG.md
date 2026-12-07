@@ -25,8 +25,10 @@
 - **Ubuntu 26.04** moved to Mesa 26.2.4: the PPA builds it with
   `patches/mesa-26.2`. No distribution here ships Mesa 26.0 any more, so
   `patches/mesa-26.0` is gone.
-- **`patches/mesa-26.2.8`**, for Debian unstable and Fedora 44 and 45: the
-  patches of `mesa-26.2` without the eight that Mesa 26.2.8 already has.
+- **`patches/mesa-26.2.8`**, for Debian testing and unstable and Fedora 44
+  and 45: the patches of `mesa-26.2` without the eight that Mesa 26.2.8
+  already has. Debian testing moved to Mesa 26.2.8 (26.2.8-2) in early
+  December.
 - **TESTING, check 21** works with FFmpeg 7.1 and later, where `ffprobe`
   prints the size of `t.mpg` twice, and leaves out the last frame of
   `t.mpg`, which FFmpeg's VA-API decoding gets wrong on any driver. Found

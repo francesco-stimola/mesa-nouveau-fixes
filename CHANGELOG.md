@@ -8,6 +8,10 @@
   VP2 has no encoder. Łukasz Wojniłowicz found it on a G96 and tested the
   fix there (TESTING, check 23); the README shows his `vainfo` before and
   after.
+- **Mesa merge requests.** 0019 and 0020 change code that every Mesa
+  driver runs, so they left !45340 for merge requests of their own,
+  [!47148](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47148) and [!47149](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47149), as Dave Airlie suggested;
+  0034 joined !45340.
 - **0002 and 0029 as in !46660 v10.** 0002 no longer changes the VA
   frontend: nouveau's progressive buffers are enough, and Mesa will remove
   the frontend's code for interlaced surfaces separately. 0029 makes its

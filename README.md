@@ -331,6 +331,13 @@ conformance stream.
        alt="A crane against the sky. Without 0010 the picture is washed out and broken into blocks and stripes; with 0010 it is clean.">
 </p>
 
+On Kepler (VP5), H.264 streams with MBAFF frames still come out wrong,
+with or without these patches: 33 conformance streams on Youssef Mahmoud's
+GK104
+([issue #10](https://github.com/francesco-stimola/mesa-nouveau-fixes/issues/10)),
+all right on the GT 240M (VP4). It is an older problem of nouveau that no
+patch here fixes.
+
 #### 0009 · Monochrome H.264 is not decoded
 
 The decoder is always told that the stream is 4:2:0. **With a monochrome

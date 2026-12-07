@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 - 2026-12-07
 
 - **0034, VP2 offers only decoding.** nouveau told the VA frontend that
   VP2 supports MPEG-2 and H.264 whatever the entrypoint, so `vainfo`
@@ -33,6 +33,9 @@
   prints the size of `t.mpg` twice, and leaves out the last frame of
   `t.mpg`, which FFmpeg's VA-API decoding gets wrong on any driver. Found
   by Łukasz Wojniłowicz.
+- **Known limit.** On Kepler, H.264 streams with MBAFF frames are wrong
+  with or without the patches (issue #10, Youssef Mahmoud's GK104): an
+  older problem of nouveau, now listed under 0010 in the README.
 - **GPU clocks.** The README adds a G96 to the reasons not to change the
   level while the desktop runs: H.264 decoding was slow and hung after a
   change at run time, and is smooth with the level set at boot.

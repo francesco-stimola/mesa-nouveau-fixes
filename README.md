@@ -861,6 +861,14 @@ problems that also happen without these patches to
 Pull requests with fixes are welcome: [CONTRIBUTING.md](CONTRIBUTING.md)
 says what they need.
 
+## If this helped you
+
+This project started from the frustration of watching videos on Linux
+without hardware acceleration on an old laptop with a GeForce GT 240M. If
+these patches got your card working again, or fixed a problem you had with
+it, a ⭐ on this repository is a nice way to say thanks: it shows the work
+helps people.
+
 ## Thanks
 
 - **MrNoname3** wrote 0022 to 0028 and 0030 to 0033, suggested the rule

@@ -270,10 +270,30 @@ closed its decoder (`failed to idle channel`, then `SCHED_ERROR 0d`). With
 0005 and 0006 the card decodes a security camera's H.264 for Frigate, and
 every frame of the test clips matches software decoding.
 
-0020, which made the VA frontend recreate the H.264 decoder only when a
-stream needs more references, was dropped in December 2026: with 0006
-recreating the decoder is safe, and no real stream was found that needs
-it ([Mesa !47149](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47149)).
+#### ~~0020 · Joined H.264 streams tear down the decoder~~
+
+**Dropped in December 2026**, from these patches and from Mesa
+([!47149](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47149)): with 0006 recreating the decoder is safe, and no real
+stream was found that needs the change. The text and measurements below
+stay as a record.
+
+When a new SPS changes the number of reference frames, as where two H.264
+streams are joined or an adaptive stream switches between two versions,
+the VA frontend destroyed the decoder and created a new one, also when the
+stream needed fewer references than before. With 0006 that is safe and
+costs 16–17 ms at 1080p on the GT 240M each time; without 0006 each
+teardown may hang the GPU, since the decoder may still be working. 0020
+recreated the decoder only when more references were needed. 0006 stays
+the real fix; 0020 removed one more way to hit the bug. It changed VA frontend
+code that every Mesa driver runs, VP2 included, and was tested on VP4 only.
+Below, 20 joined 1080p parts whose reference count changes 19 times; the
+left side is release 1.9.0, which also lacks 0019 and 0021, both MPEG-2
+only.
+
+<p align="center">
+  <img src="assets/h264-joined.gif" width="100%"
+       alt="Two terminals decoding 20 joined 1080p H.264 parts whose reference count changes 19 times. Without 0020: 22 GPU channels against 3 with a fixed reference count, so a new decoder at each change, and 5.000 seconds, about 16 ms lost at each change. With 0020: 3 channels, the decoder is created once, and 4.696 seconds, no time lost.">
+</p>
 
 #### 0008 · GPU errors with YUYV and UYVY surfaces
 
@@ -641,7 +661,7 @@ distributions, their own patches included.
 | [0017](#0017--10-bit-h264-comes-out-wrong) | nouveau: don't advertise H.264 High 10, 4:2:2 and 4:4:4 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0018](#0018--vc-1-goes-wrong-at-the-bottom-edge) | nouveau: give the vc1 vp the picture height | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0019](#0019--mpeg-2-frames-are-off-by-more-than-the-standard-allows) | frontends/va: don't transpose mpeg2 quantiser matrices | in review, [!47148](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47148) |
-| 0020 | frontends/va: recreate the h264 decoder only for more references | dropped, not needed with [0006](#0006--stopping-a-video-can-freeze-the-gpu), [!47149](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47149) |
+| [~~0020~~](#0020--joined-h264-streams-tear-down-the-decoder) | ~~frontends/va: recreate the h264 decoder only for more references~~ | dropped, not needed with [0006](#0006--stopping-a-video-can-freeze-the-gpu), [!47149](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47149) |
 | [0021](#0021--bottom-field-first-mpeg-2-comes-out-wrong) | nouveau: tell the vp3 mpeg2 decoder which field comes second | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0022](#0022-0028--h264-on-vp2) | nouveau: zero the vp2 decoder's ring surface before clearing it | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0023](#0022-0028--h264-on-vp2) | nouveau: wait for the video engines before destroying a vp2 decoder | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
@@ -696,6 +716,7 @@ and 700 models use Fermi or Maxwell chips: check the chipset.
 | 0017 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | 0018 | | | | ✓ | ✓ | ✓ | ✓ | |
 | 0019 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ~~0020~~ | | | ~~✓~~ | ~~✓~~ | ~~✓~~ | ~~✓~~ | ~~✓~~ | |
 | 0021 | | | | ✓ | ✓ | ✓ | ✓ | |
 | 0022–0028 | | | ✓ | | | | | |
 | 0029 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |

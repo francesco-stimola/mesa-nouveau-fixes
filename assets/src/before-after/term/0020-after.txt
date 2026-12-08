@@ -1,0 +1,10 @@
+# refs-switch.h264: 20 joined 1080p parts, each with its own SPS;
+# num_ref_frames goes 6, 1, 6, 1, … (19 changes)
+$ strace -f -o st.txt ffmpeg -hwaccel vaapi -i refs-switch.h264 …
+$ grep -c NOUVEAU_CHANNEL_ALLOC st.txt
++ 3
+# as with a fixed reference count: the decoder is created once
+$ ffmpeg -benchmark -hwaccel vaapi -i refs-switch.h264 -f null -
++ rtime=4.696s
+# fixed at 6 references: 4.953 s, fixed at 1: 4.432 s
++ no time lost at the changes

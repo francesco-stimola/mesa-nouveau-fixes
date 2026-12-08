@@ -540,10 +540,33 @@ VP2 GPUs need 0030 to 0033 as well. On a GeForce 9800 GT MrNoname3 got 3
 for `tcela-6` with them, and 5 for `t.mpg`; without them `tcela-6`
 reached 28 and `t.mpg` 255. Łukasz Wojniłowicz got 3 and 5 on a G96.
 
-## 22. Removed with 0020
+## 22. ~~H.264 keeps one decoder when the reference count changes (0020)~~
 
-This check was for 0020, which was dropped in December 2026. The number
-stays, so that the other checks keep theirs.
+0020 was dropped in December 2026 ([Mesa !47149](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47149)), so with the
+current patches the decoder is recreated at each change, which 0006 makes
+safe. The check stays as a record of the measurements.
+
+Two short 1080p segments, one with 6 reference frames and one with 1,
+joined ten times. Each segment has its own SPS, so the reference count
+changes 19 times in one stream:
+
+```sh
+ffmpeg -v error -f lavfi -i testsrc2=size=1920x1080:rate=30 -t 0.5 -c:v libx264 \
+       -x264-params ref=6:bframes=3 -pix_fmt yuv420p -f h264 seg6.h264
+ffmpeg -v error -f lavfi -i testsrc2=size=1920x1080:rate=30 -t 0.5 -c:v libx264 \
+       -x264-params ref=1:bframes=0 -pix_fmt yuv420p -f h264 seg1.h264
+for i in 1 2 3 4 5 6 7 8 9 10; do cat seg6.h264 seg1.h264; done > switch.h264
+ffmpeg -v error -i switch.h264 -pix_fmt yuv420p -f framemd5 sw.md5
+LIBVA_DRIVERS_PATH=$NVFIX ffmpeg -v error -hwaccel vaapi -i switch.h264 -pix_fmt yuv420p -f framemd5 hw.md5
+diff <(grep -v '^#' sw.md5 | cut -d, -f6) <(grep -v '^#' hw.md5 | cut -d, -f6) | grep -c '^>'
+```
+
+No frame of the 300 differs, with or without 0020. Without it the VA
+frontend destroys and recreates the decoder at each of the 19 changes
+(about 17 ms each on a GeForce GT 240M, which `ffmpeg -benchmark` shows);
+with it the decoder is created once. On stock Mesa, without 0006, each
+recreation tears down a decoder that may still be working: run this check
+there only if you can reboot.
 
 ## 23. VP2 lists no encoder (0034)
 

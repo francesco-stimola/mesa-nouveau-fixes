@@ -1,0 +1,11 @@
+# refs-switch.h264: 20 joined 1080p parts, each with its own SPS;
+# num_ref_frames goes 6, 1, 6, 1, … (19 changes)
+$ strace -f -o st.txt ffmpeg -hwaccel vaapi -i refs-switch.h264 …
+$ grep -c NOUVEAU_CHANNEL_ALLOC st.txt
+! 22
+# 3 with a fixed reference count: a new decoder at each change
+$ ffmpeg -benchmark -hwaccel vaapi -i refs-switch.h264 -f null -
+! rtime=5.000s
+# fixed at 6 references: 4.953 s, fixed at 1: 4.431 s
+! about 16 ms lost at each change
+# only slow with 0006; without it, this can hang the GPU

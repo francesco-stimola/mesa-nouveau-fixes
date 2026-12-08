@@ -265,6 +265,11 @@ log from the day the bug was found: every run of it hangs the GPU.
        alt="Kernel log. Without 0006: failed to idle channel and warnings in g84_ectx_bind after players were closed while decoding, and the GPU stays hung. With 0006: two decodes stopped after 20 frames leave no messages.">
 </p>
 
+Arthur Koba saw the same hang on a GeForce GT 630 (GF108) each time FFmpeg
+closed its decoder (`failed to idle channel`, then `SCHED_ERROR 0d`). With
+0005 and 0006 the card decodes a security camera's H.264 for Frigate, and
+every frame of the test clips matches software decoding.
+
 #### 0020 · Joined H.264 streams tear down the decoder
 
 When a new SPS changes the number of reference frames, as where two H.264
@@ -881,6 +886,8 @@ helps people.
 - **Łukasz Wojniłowicz** tested 0002, 0019, 0022 to 0028 and 0030 to
   0034 on a G96, found the bug in check 21 of TESTING and the encoder
   entries that 0034 removes, and shared the `vainfo` output shown above.
+- **Arthur Koba** tested 0005 and 0006 on a GeForce GT 630 (GF108), with
+  a security camera in Frigate.
 
 ## License
 

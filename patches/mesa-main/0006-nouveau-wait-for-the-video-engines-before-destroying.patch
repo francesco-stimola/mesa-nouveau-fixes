@@ -22,6 +22,7 @@ all clean.
 
 Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
 Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
+Tested-by: Arthur Koba <caprimores@gmail.com>
 ---
  .../drivers/nouveau/nouveau_vp3_video.c        | 18 ++++++++++++++++++
  1 file changed, 18 insertions(+)

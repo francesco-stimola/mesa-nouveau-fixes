@@ -34,6 +34,7 @@ and MBAFF coding, as before.
 
 Tested-by: Youssef Mahmoud <youssefma255681@gmail.com>
 Tested-by: MrNoname3 <1271030-MrNonam3@users.noreply.gitlab.freedesktop.org>
+Tested-by: Arthur Koba <caprimores@gmail.com>
 ---
  .../drivers/nouveau/nouveau_vp3_video.h       |  2 ++
  .../drivers/nouveau/nouveau_vp3_video_vp.c    | 32 ++++++++++++++++---

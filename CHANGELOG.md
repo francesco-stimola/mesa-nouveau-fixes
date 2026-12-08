@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Tested-by.** 0005 and 0006 carry Arthur Koba's `Tested-by`: on a
+  GeForce GT 630 (GF108) with Mesa 26.0.8, three security camera clips
+  match software decoding frame for frame, and FFmpeg no longer hangs the
+  GPU when it closes its decoder. The README says so under 0006.
+- **README** asks the people these patches helped to star the repository,
+  and says how the project started.
+
 ## 2.2.0 - 2026-12-07
 
 - **0034, VP2 offers only decoding.** nouveau told the VA frontend that

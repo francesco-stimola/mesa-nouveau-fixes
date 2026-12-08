@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **0020 dropped.** It made the VA frontend recreate the H.264 decoder
+  only when a stream needs more references. With 0006 recreating the
+  decoder is safe, and no real stream was found that needs the change, so
+  Mesa's maintainers would rather leave it out
+  ([!47149](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47149)), and it leaves the series too. Its
+  number isn't reused, and TESTING check 22 went with it.
 - **Tested-by.** 0005 and 0006 carry Arthur Koba's `Tested-by`: on a
   GeForce GT 630 (GF108) with Mesa 26.0.8, three security camera clips
   match software decoding frame for frame, and FFmpeg no longer hangs the

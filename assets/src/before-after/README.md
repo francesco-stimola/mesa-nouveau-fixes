@@ -3,9 +3,9 @@
 How the GIFs in the README's [Fixes](../../../README.md#fixes) section were
 made, on a GeForce GT 240M with Ubuntu's Mesa 25.2.8. "Without"
 is a VA driver built with [`scripts/build-va-driver.sh`](../../../scripts/build-va-driver.sh)
-from every patch but that one; "with" is built from all of them. For 0019
-and 0020, "without" is the v1.9.0 package (0001–0018), and for 0021 the
-same patches plus 0019: the patches it also lacks touch other code.
+from every patch but that one; "with" is built from all of them. For 0019,
+"without" is the v1.9.0 package (0001–0018), and for 0021 the same
+patches plus 0019: the patches it also lacks touch other code.
 
 ## Video panels
 
@@ -153,16 +153,6 @@ python3 term-gif.py term/0016-before.txt term/0016-after.txt export-size.gif 001
 
 ```sh
 python3 term-gif.py term/0017-before.txt term/0017-after.txt h264-high10.gif 0017
-```
-
-0020's transcripts count the GPU channels Mesa opens, one for each
-decoder, and time the decode. `refs-switch.h264` is made like
-`switch.h264` in [TESTING.md](../../../docs/TESTING.md) check 22; the
-fixed counts in the comments come from two streams that repeat the
-6-reference or the 1-reference part 20 times.
-
-```sh
-python3 term-gif.py term/0020-before.txt term/0020-after.txt h264-joined.gif 0020
 ```
 
 0034's transcripts are Łukasz Wojniłowicz's `vainfo` on a G96, posted in

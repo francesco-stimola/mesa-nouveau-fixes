@@ -8,7 +8,8 @@ body:
 
         Before opening:
         - use the latest release of the patches (the PPA has it);
-        - check that the [GPU table](https://github.com/francesco-stimola/mesa-nouveau-fixes#which-gpus-need-which-patches) lists your GPU and, on Kepler, that your kernel has both video fixes listed under it;
+        - check that the [GPU table](https://github.com/francesco-stimola/mesa-nouveau-fixes#which-gpus-need-which-patches) lists your GPU;
+        - **on Kepler (GeForce 600 and 700), apply both kernel video fixes listed under the [GPU table](https://github.com/francesco-stimola/mesa-nouveau-fixes#which-gpus-need-which-patches) first**: without them hardware decoding fails whatever Mesa does, so there is nothing to look into here;
         - run the checks in [SETUP.md, section 5](https://github.com/francesco-stimola/mesa-nouveau-fixes/blob/main/docs/SETUP.md#5-check-that-it-works): if `vainfo` lists no profiles, the firmware is missing;
         - try once with hardware decoding turned off: if the problem stays, it probably isn't in these patches.
 
@@ -20,7 +21,18 @@ body:
       options:
         - label: It happens with a released kernel, not a release candidate or linux-next.
           required: true
-        - label: "On Kepler (GeForce 600 and 700): my kernel has both video fixes listed in the README."
+  - type: dropdown
+    id: kepler-fixes
+    attributes:
+      label: Kepler kernel fixes
+      description: "On Kepler (GeForce 600 and 700), hardware decoding needs both video fixes listed under the GPU table in the README. Which ones does your kernel have?"
+      options:
+        - "Not a Kepler GPU"
+        - "Both fixes"
+        - "Only the first one (Linux 7.4 and later)"
+        - "Neither"
+    validations:
+      required: true
   - type: input
     id: gpu
     attributes:

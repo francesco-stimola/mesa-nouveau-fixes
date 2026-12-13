@@ -735,6 +735,10 @@ Linux 7.4-rc2 fixes the first one with a separate commit,
 [0820004c342a](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=0820004c342af7ca1b01d0b21e0d5d99ad5c10eb).
 Youssef Mahmoud also decodes H.264 in hardware on a GK104 with the patches
 and these kernel fixes, in Firefox, mpv and, with 0011, Brave and Discord.
+So does sava1803, on a GTX 660 (GK106) in mpv, with the kernel fixes
+applied by hand to Fedora's 7.3.8; without them the VA driver crashed on
+the first frame
+([issue #12](https://github.com/francesco-stimola/mesa-nouveau-fixes/issues/12)).
 
 ## Install
 

@@ -9,6 +9,11 @@
   ([!47149](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47149)), and it leaves the series too. Its
   number isn't reused; its README section and TESTING check 22 stay,
   struck through, as a record of the measurements.
+- **Tested-by on 0019 from r600.** Patrick Lerda, who works on Mesa's
+  r600 driver, tested 0019 there: the overall result of its MPEG-2 decoder
+  doesn't change (Mesa
+  [!47148](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47148)),
+  as the README now says under 0019.
 - **Tested-by.** 0005 and 0006 carry Arthur Koba's `Tested-by`: on a
   GeForce GT 630 (GF108) with Mesa 26.0.8, three security camera clips
   match software decoding frame for frame, and FFmpeg no longer hangs the

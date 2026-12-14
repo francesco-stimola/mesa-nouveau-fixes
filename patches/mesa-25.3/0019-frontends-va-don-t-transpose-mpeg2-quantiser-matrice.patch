@@ -23,6 +23,7 @@ drivers read the same matrices, so this should fix them too; not tested
 on AMD hardware.
 
 Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
+Tested-by: Patrick Lerda <patrick9876@free.fr>
 ---
  src/gallium/frontends/va/picture_mpeg12.c | 28 ++++++-----------------
  1 file changed, 7 insertions(+), 21 deletions(-)

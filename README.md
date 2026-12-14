@@ -448,9 +448,10 @@ asymmetric matrix; the default matrix is nearly symmetric, which kept the
 error small enough to go unnoticed. 0019 puts the matrices back in order,
 the order the VDPAU frontend already uses, and every MPEG-2 conformance
 stream now stays within the tolerance. It changes VA frontend code that
-every Mesa driver runs: radeon and radeonsi read the same matrices and
-should be fixed too, which is not tested. VP2 reads the matrices the same
-way: with the whole series, the I frames of **MrNoname3**'s MPEG-2 runs on a
+every Mesa driver runs. On r600, Patrick Lerda found that it doesn't
+change the overall result of the MPEG-2 decoder; radeonsi reads the same
+matrices and is not tested. VP2 reads the matrices the same way: with
+the whole series, the I frames of **MrNoname3**'s MPEG-2 runs on a
 GeForce 9800 GT stay within 1 level. The error is too small to see,
 so a third panel shows how far the two sides differ, 16 times over. Below,
 the "flower garden" stream of the conformance suite (tek-5-long); the left
@@ -895,6 +896,7 @@ helps people.
   entries that 0034 removes, and shared the `vainfo` output shown above.
 - **Arthur Koba** tested 0005 and 0006 on a GeForce GT 630 (GF108), with
   a security camera in Frigate.
+- **Patrick Lerda** tested 0019 with r600's MPEG-2 decoder.
 
 ## License
 

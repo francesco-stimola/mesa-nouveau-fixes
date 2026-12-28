@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **0036, opening the VA driver again on the same DRM file.** Mesa left its
+  device object behind in the kernel when a program closed the driver, so
+  opening it again could fail, and Chrome decoded on the CPU. parisnas-hub
+  reported it
+  ([issue #13](https://github.com/francesco-stimola/mesa-nouveau-fixes/issues/13)),
+  and the fix is Arkadi Shishlov's (Mesa
+  [!47781](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47781),
+  TESTING, check 25). It is in every series.
+
 ## 2.3.0 - 2026-12-28
 
 - **0035, H.264 with several slices on VP2.** nouveau always told VP2's

@@ -172,6 +172,18 @@ nouveau GPU is affected since Mesa 24.1.
        alt="Firefox decoder log of a 10-second clip playing in a loop. Without 0003: 300 frames on the GPU, then the new decoder fails and 569 frames are decoded on the CPU. With 0003: 1040 frames on the GPU in 38 seconds.">
 </p>
 
+#### 0036 · Chrome can't start hardware decoding, by **Arkadi Shishlov**
+
+Closing the VA driver leaves its device object behind in the kernel, which
+names it after its address in the process. When the driver is opened again on
+the same DRM file and gets the same address, the kernel refuses it with
+`-EEXIST` and `vaInitialize()` fails with "resource allocation failed":
+Chrome on parisnas-hub's GeForce 8400M GT then decodes on the CPU
+([issue #13](https://github.com/francesco-stimola/mesa-nouveau-fixes/issues/13)).
+0036 deletes the object. Arkadi found it with a game that recreates its GBM
+device when the resolution changes, on a GeForce FX 5200. Every nouveau GPU
+is affected ([check 25](docs/TESTING.md#25-the-va-driver-opens-again-on-the-same-file-0036)).
+
 #### 0011 · Brave decodes on the CPU on Kepler
 
 Chromium-based browsers such as Brave, and Electron apps such as Discord,
@@ -706,6 +718,7 @@ distributions, their own patches included.
 | [0033](#0030-0033--mpeg-2-on-vp2) | nouveau: predict skipped and vectorless MPEG-2 macroblocks right on vp2 | in review, [!47831](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47831) |
 | [0034](#0034--vp2-offers-an-encoder-it-doesnt-have) | nouveau: advertise only decoding on vp2 | in review, [!47829](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47829) |
 | [0035](#0035--h264-with-several-slices-turns-green-on-vp2-by-mrnoname3) | nouveau: tell the vp2 bitstream engine how many slices a picture has | in review, [!47824](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47824) |
+| [0036](#0036--chrome-cant-start-hardware-decoding-by-arkadi-shishlov) | nouveau/drm: delete the device object in nouveau_device_del | in review, [!47781](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47781) |
 
 ### Which GPUs need which patches
 
@@ -753,6 +766,7 @@ and 700 models use Fermi or Maxwell chips: check the chipset.
 | 0030–0033 | | | ✓ | | | | | |
 | 0034 | | | ✓ | | | | | |
 | 0035 | | | ✓ | | | | | |
+| 0036 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 On Kepler, Kush Chandak tested the first ten patches on a GeForce GT 710
 (GK208B): H.264 and MPEG-2 decode at 1080p, H.264 identical to software
@@ -928,6 +942,7 @@ helps people.
 - **Arthur Koba** tested 0005 and 0006 on a GeForce GT 630 (GF108), with
   a security camera in Frigate.
 - **Patrick Lerda** tested 0019 with r600's MPEG-2 decoder.
+- **Arkadi Shishlov** wrote 0036.
 - **parisnas-hub** reported the bug that 0035 fixes, with a script that
   reproduces it, and tested the fix, on a GeForce 8400M GT (G86).
 

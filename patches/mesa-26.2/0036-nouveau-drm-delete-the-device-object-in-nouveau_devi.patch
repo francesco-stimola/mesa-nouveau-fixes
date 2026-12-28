@@ -1,0 +1,35 @@
+From ff9f0a3135131928b566713627123f9fc19cbfd5 Mon Sep 17 00:00:00 2001
+From: Arkadi Shishlov <arkadi.shishlov@gmail.com>
+Date: Fri, 25 Dec 2026 06:37:07 +0200
+Subject: [PATCH] nouveau/drm: delete the device object in nouveau_device_del
+
+nouveau_device_new() creates a kernel object named after the address of the
+userspace struct, but nouveau_device_del() only frees the struct. A later
+screen on the same DRM file can get the same address, NVIF_IOCTL_V0_NEW then
+fails with -EEXIST and GBM falls back to software rendering.
+
+Fixes: 821f4c8d99a ("nouveau: import libdrm_nouveau")
+Generated-by: LLM
+---
+ src/gallium/winsys/nouveau/drm/nouveau.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/gallium/winsys/nouveau/drm/nouveau.c b/src/gallium/winsys/nouveau/drm/nouveau.c
+index 12538584b9e1..8b5eec849e43 100644
+--- a/src/gallium/winsys/nouveau/drm/nouveau.c
++++ b/src/gallium/winsys/nouveau/drm/nouveau.c
+@@ -500,6 +500,11 @@ nouveau_device_del(struct nouveau_device **pdev)
+    if (!nvdev)
+       return;
+ 
++   /* The kernel object is named after our address: delete it, or the next
++    * device created on this file can collide with it (-EEXIST).
++    */
++   nouveau_object_subchan_del(&nvdev->base.object);
++
+    simple_mtx_destroy(&nvdev->lock);
+    free(nvdev);
+    *pdev = NULL;
+-- 
+GitLab
+

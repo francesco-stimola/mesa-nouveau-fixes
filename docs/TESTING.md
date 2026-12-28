@@ -604,3 +604,18 @@ from [issue #13](https://github.com/francesco-stimola/mesa-nouveau-fixes/issues/
 In the conformance streams of check 8, `CVNLFI1_Sony_C` and
 `CVNLFI2_Sony_H` are field pictures with seven slices each: 17 frames of 17
 differ without 0035, none with it.
+
+## 25. The VA driver opens again on the same file (0036)
+
+Every GPU nouveau decodes video on. [`tests/va-reopen.c`](../tests/va-reopen.c)
+opens the VA driver, creates and destroys an H.264 decoder and closes the
+driver, 50 times on the same DRM file. It needs `libva-dev`:
+
+```sh
+cc -o va-reopen tests/va-reopen.c -lva -lva-drm
+LIBVA_DRIVERS_PATH=$NVFIX LIBVA_DRIVER_NAME=nouveau ./va-reopen
+```
+
+With 0036 it opens 50 times out of 50 and exits with 0. Without it
+`vaInitialize()` can fail with "resource allocation failed" from the second
+time on. The kernel log has no GPU errors either way.

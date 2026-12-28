@@ -56,6 +56,21 @@ jobs:
       - name: Build the patched VA driver
         run: ./scripts/build-va-driver.sh "$MESA_SRC" "patches/${{ matrix.patches }}" "$RUNNER_TEMP/out"
 
+      # On test branches, keep the driver for people who test a patch before
+      # its release: it runs from any folder, through LIBVA_DRIVERS_PATH.
+      - name: Collect the driver for testers
+        if: startsWith(github.ref, 'refs/heads/test/')
+        run: |
+          mkdir "$RUNNER_TEMP/driver"
+          cp "$RUNNER_TEMP/out/nouveau_drv_video.so" "$RUNNER_TEMP/driver"
+          cc -Wall -Werror -o "$RUNNER_TEMP/driver/va-reopen" tests/va-reopen.c -lva -lva-drm
+
+      - uses: actions/upload-artifact@v7
+        if: startsWith(github.ref, 'refs/heads/test/')
+        with:
+          name: va-driver-ubuntu-${{ matrix.series }}
+          path: ${{ runner.temp }}/driver
+
   debian:
     # Debian's Mesa source with Debian's own patches, as a rebuilt package
     # uses it (docs/SETUP.md). dpkg-source applies patches without

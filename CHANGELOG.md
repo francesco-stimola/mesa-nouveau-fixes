@@ -27,6 +27,10 @@
   GeForce GT 630 (GF108) with Mesa 26.0.8, three security camera clips
   match software decoding frame for frame, and FFmpeg no longer hangs the
   GPU when it closes its decoder. The README says so under 0006.
+- **Mesa 26.3** is what Debian testing and unstable and Fedora 44 and 45
+  ship now: `patches/mesa-26.2.8` applies to it without fuzz.
+  `build-fedora-package.sh` failed on Fedora's new spec file, which is
+  split into several files, and works again.
 - **README** asks the people these patches helped to star the repository,
   and says how the project started.
 

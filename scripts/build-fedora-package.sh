@@ -61,12 +61,13 @@ mv "$spec.new" "$spec"
 grep -q -- '-Dvideo-codecs=all' "$spec" || { echo "could not turn the video decoders on in $spec" >&2; exit 1; }
 
 # The dependencies of this very spec: those of the mesa name may come from
-# another version of the source package.
+# another version of the source package. From Mesa 26.3 on the spec includes
+# files from SOURCES, which are looked up in _topdir.
 sudo=
 if [ "$(id -u)" -ne 0 ]; then
 	sudo=sudo
 fi
-$sudo dnf builddep -y "$spec"
+$sudo dnf builddep -y --define="_topdir $top" "$spec"
 
 # The spec generates more build dependencies, the Rust crates, in
 # %generate_buildrequires: rpmbuild -br writes them into a source package

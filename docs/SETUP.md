@@ -325,8 +325,11 @@ sudo update-grub
 
 On Fedora: `sudo grubby --update-kernel=ALL --args=nouveau.config=NvClkMode=0xf`.
 
-The level applies from the next boot. It works on Tesla GPUs (GeForce 8 to
-300) and most Kepler GPUs; Fermi (GeForce 400 and 500) cannot change clocks.
+The level applies from the next boot. It works on most Kepler GPUs and on
+Tesla GPUs from G94 on (NV94 to NVAF). nouveau does not change the clocks of
+the older Tesla chips, G80, G84, G86 and G92 (among them the GeForce 8400M,
+8600, 8800 and 9800 GT), nor of Fermi (GeForce 400 and 500): there the kernel
+ignores the parameter. `glxinfo -B` prints the chipset.
 
 **Do not switch levels while the desktop runs.** Writing a level to the
 `pstate` file works most of the time, but on a GeForce GT 240M lowering the

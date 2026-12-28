@@ -153,6 +153,10 @@ with a script that reproduces it
 | High 1080p MBAFF, 4 slices | 60 of 60 | **none** |
 | Field pictures with 7 slices each, CVNLFI1_Sony_C and CVNLFI2_Sony_H | 17 of 17 | **none** |
 
+parisnas-hub confirmed the fix on the 8400M GT, from the PPA: clips with 4
+and 8 slices match software decoding, and Luna's picture is clean in Firefox
+and Chrome.
+
 VP3 to VP5 already got the slice count and are not affected.
 
 #### 0003 · Hardware decoding stops when a clip loops
@@ -849,8 +853,9 @@ sudo cat /sys/kernel/debug/dri/*/pstate
 
 Set the fastest level at every boot with the kernel parameter
 `nouveau.config=NvClkMode=0xf`, using the highest level your GPU lists; see
-[SETUP](docs/SETUP.md#4-gpu-clocks). Levels can be changed on Tesla (GeForce 8
-to 300) and most Kepler GPUs.
+[SETUP](docs/SETUP.md#4-gpu-clocks). Levels can be changed on most Kepler
+GPUs and on Tesla from G94 on (NV94 to NVAF). On G80, G84, G86 and G92, such
+as the GeForce 8400M, 8600 and 8800, the kernel ignores the parameter.
 
 Do not change levels while the desktop runs. Writing a level to the `pstate`
 file works most of the time, but on a GeForce GT 240M switching between levels
@@ -924,7 +929,7 @@ helps people.
   a security camera in Frigate.
 - **Patrick Lerda** tested 0019 with r600's MPEG-2 decoder.
 - **parisnas-hub** reported the bug that 0035 fixes, with a script that
-  reproduces it, from a GeForce 8400M GT (G86).
+  reproduces it, and tested the fix, on a GeForce 8400M GT (G86).
 
 ## License
 

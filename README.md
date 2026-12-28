@@ -701,7 +701,7 @@ distributions, their own patches included.
 | [0032](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 dual prime prediction on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0033](#0030-0033--mpeg-2-on-vp2) | nouveau: predict skipped and vectorless MPEG-2 macroblocks right on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0034](#0034--vp2-offers-an-encoder-it-doesnt-have) | nouveau: advertise only decoding on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
-| [0035](#0035--h264-with-several-slices-turns-green-on-vp2-by-mrnoname3) | nouveau: tell the vp2 bitstream engine how many slices a picture has | not sent to Mesa yet |
+| [0035](#0035--h264-with-several-slices-turns-green-on-vp2-by-mrnoname3) | nouveau: tell the vp2 bitstream engine how many slices a picture has | in review, [!47824](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47824) |
 
 ### Which GPUs need which patches
 

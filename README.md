@@ -131,6 +131,30 @@ There are no before/after GIFs for 0022 to 0028: **MrNoname3** kindly
 contributed them after trying this repository on a GeForce 9800 GT (G92,
 VP2), and there is no VP2 card here to record them.
 
+#### 0035 · H.264 with several slices turns green on VP2, by **MrNoname3**
+
+An encoder can split each H.264 picture into slices. VP2's bitstream engine
+takes the number of slices next to the size of the bitstream, and nouveau
+always gave it 1: it decoded the first slice and left the rest of the
+picture green. Stock Mesa has the bug too. parisnas-hub saw it in Amazon
+Luna, in Firefox and Chrome on a GeForce 8400M GT (G86), and reported it
+with a script that reproduces it
+([issue #13](https://github.com/francesco-stimola/mesa-nouveau-fixes/issues/13)).
+**MrNoname3** found the slice count in a trace of NVIDIA's 340 driver, and
+0035 passes it. On the 9800 GT, frames that differ from software decoding
+([check 24](docs/TESTING.md#24-h264-with-several-slices-decodes-on-vp2-0035)):
+
+| Clip | Without 0035 | With 0035 |
+|---|---|---|
+| Baseline 720p and High 1080p, 1 slice | 0 of 60 | 0 of 60 |
+| Baseline 480p and 720p, 4 slices | 60 of 60 | **none** |
+| Main 720p with B frames, 3 slices | 60 of 60 | **none** |
+| High 1080p with B frames, 8 slices | 60 of 60 | **none** |
+| High 1080p MBAFF, 4 slices | 60 of 60 | **none** |
+| Field pictures with 7 slices each, CVNLFI1_Sony_C and CVNLFI2_Sony_H | 17 of 17 | **none** |
+
+VP3 to VP5 already got the slice count and are not affected.
+
 #### 0003 · Hardware decoding stops when a clip loops
 
 Firefox creates a new decoder when a clip loops or the user seeks. Deleting
@@ -194,7 +218,7 @@ decoding profile, and programs that look for a hardware encoder could pick
 it and fail only when they create the encoder. 0034 checks the
 entrypoint, as nouveau already does on VP3 to VP5. Łukasz Wojniłowicz
 found the extra entries in the `vainfo` of a G96 and tested 0034 there
-([check 23](docs/TESTING.md#23-vp2-lists-no-encoder-0034)). Below, his
+([check 23](docs/TESTING.md#23-vp2-lists-no-encoder-0034)). Below, that
 `vainfo` before and after: on the left the patches of 5 December, without
 0034; on the right Fedora's and RPM Fusion's Mesa 26.2.8 packages rebuilt
 with all of them, which build different codecs.
@@ -232,9 +256,9 @@ driver, when the kernel is recent enough, and from Blackwell on always:
 there 0001 and 0013 only matter with nouveau's own OpenGL driver, which
 `NOUVEAU_USE_ZINK=0` selects up to Ada.
 
-0013 goes with 0001: a cleanup Dave Airlie suggested when he reviewed it,
-which fills the driver surface on the stack instead of allocating one at
-every clear. It changes nothing visible.
+0013 goes with 0001: a cleanup Dave Airlie suggested in review, which
+fills the driver surface on the stack instead of allocating one at every
+clear. It changes nothing visible.
 
 <p align="center">
   <img src="assets/video-start-traps.gif" width="100%"
@@ -677,6 +701,7 @@ distributions, their own patches included.
 | [0032](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 dual prime prediction on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0033](#0030-0033--mpeg-2-on-vp2) | nouveau: predict skipped and vectorless MPEG-2 macroblocks right on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0034](#0034--vp2-offers-an-encoder-it-doesnt-have) | nouveau: advertise only decoding on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0035](#0035--h264-with-several-slices-turns-green-on-vp2-by-mrnoname3) | nouveau: tell the vp2 bitstream engine how many slices a picture has | not sent to Mesa yet |
 
 ### Which GPUs need which patches
 
@@ -723,6 +748,7 @@ and 700 models use Fermi or Maxwell chips: check the chipset.
 | 0029 | | | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | 0030–0033 | | | ✓ | | | | | |
 | 0034 | | | ✓ | | | | | |
+| 0035 | | | ✓ | | | | | |
 
 On Kepler, Kush Chandak tested the first ten patches on a GeForce GT 710
 (GK208B): H.264 and MPEG-2 decode at 1080p, H.264 identical to software
@@ -884,7 +910,7 @@ helps people.
 
 ## Thanks
 
-- **MrNoname3** wrote 0022 to 0028 and 0030 to 0033, suggested the rule
+- **MrNoname3** wrote 0022 to 0028, 0030 to 0033 and 0035, suggested the rule
   0021 follows after a second field, recorded the traces of NVIDIA's
   driver that 0015 is based on, and tested 0002, 0005, 0006, 0011, 0014,
   0015 and 0018 on a GeForce 9800 GT, a GeForce 210 and a GeForce GT 520M.
@@ -897,6 +923,8 @@ helps people.
 - **Arthur Koba** tested 0005 and 0006 on a GeForce GT 630 (GF108), with
   a security camera in Frigate.
 - **Patrick Lerda** tested 0019 with r600's MPEG-2 decoder.
+- **parisnas-hub** reported the bug that 0035 fixes, with a script that
+  reproduces it, from a GeForce 8400M GT (G86).
 
 ## License
 

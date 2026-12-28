@@ -19,9 +19,9 @@ Tested on a GeForce GT 240M (VP4) against FFmpeg's software decoding of
 the MPEG-2 conformance streams (ISO/IEC 13818-4) and of DVD and TV
 samples: intra frames now differ by at most 1, within the IDCT tolerance
 of the standard, where they differed by up to 30. A clip with an
-asymmetric intra matrix went from 23 to 73 dB. The radeon and radeonsi
-drivers read the same matrices, so this should fix them too; not tested
-on AMD hardware.
+asymmetric intra matrix went from 23 to 73 dB. The r600 and radeonsi
+drivers read the same matrices: on r600 Patrick Lerda found no change in
+the overall result of the MPEG-2 decoder; radeonsi is not tested.
 
 Tested-by: Łukasz Wojniłowicz <lukasz.wojnilowicz@gmail.com>
 Tested-by: Patrick Lerda <patrick9876@free.fr>

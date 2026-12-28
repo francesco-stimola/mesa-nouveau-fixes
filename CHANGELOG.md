@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **0035, H.264 with several slices on VP2.** nouveau always told VP2's
+  bitstream engine that a picture has one slice, so only the first was
+  decoded and the rest of the picture stayed green. parisnas-hub reported
+  it from a GeForce 8400M GT
+  ([issue #13](https://github.com/francesco-stimola/mesa-nouveau-fixes/issues/13)),
+  and MrNoname3 found the cause in a trace of NVIDIA's driver, wrote the
+  fix and tested it on a GeForce 9800 GT: streams with 3 to 8 slices per
+  picture, field pictures included, now match software decoding (TESTING,
+  check 24). It is in every series.
 - **0020 dropped.** It made the VA frontend recreate the H.264 decoder
   only when a stream needs more references. With 0006 recreating the
   decoder is safe, and no real stream was found that needs the change, so
@@ -13,7 +22,7 @@
   r600 driver, tested 0019 there: the overall result of its MPEG-2 decoder
   doesn't change (Mesa
   [!47148](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47148)),
-  as the README now says under 0019.
+  as the README and the patch's message now say.
 - **Tested-by.** 0005 and 0006 carry Arthur Koba's `Tested-by`: on a
   GeForce GT 630 (GF108) with Mesa 26.0.8, three security camera clips
   match software decoding frame for frame, and FFmpeg no longer hangs the
@@ -27,7 +36,7 @@
   VP2 supports MPEG-2 and H.264 whatever the entrypoint, so `vainfo`
   listed `VAEntrypointEncSlice` next to every decoding profile, although
   VP2 has no encoder. Łukasz Wojniłowicz found it on a G96 and tested the
-  fix there (TESTING, check 23); the README shows his `vainfo` before and
+  fix there (TESTING, check 23); the README shows the `vainfo` before and
   after.
 - **Mesa merge requests.** 0019 and 0020 change code that every Mesa
   driver runs, so they left !45340 for merge requests of their own,
@@ -269,7 +278,7 @@
   Mesa 25.2.8, checks 2, 11 and 15 gave the same results as before.
 - **0003 and 0004 in their own merge request.** They are in
   [!46224](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46224),
-  also at Dave's request, and their messages follow his review: 0003 is now
+  also at Dave's request, and their messages follow the review: 0003 is now
   "nouveau/winsys: pass the drm fd when deleting subchannel objects", and
   0004 has a Fixes tag. The code is the same.
 - **Mesa main.** `patches/mesa-main` leaves out 0001, 0008, 0012 and 0013,

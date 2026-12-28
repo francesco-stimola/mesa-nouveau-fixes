@@ -579,3 +579,28 @@ LIBVA_DRIVERS_PATH=$NVFIX vainfo | grep -E 'MPEG2|H264'
 With 0034 every line ends in `VAEntrypointVLD`. Without it each profile
 is listed a second time with `VAEntrypointEncSlice`, and programs that
 pick that entry fail when they create the encoder.
+
+## 24. H.264 with several slices decodes on VP2 (0035)
+
+VP2 only: VP3 to VP5 already got the number of slices. Encode the same clip
+with one and with four slices per picture and compare with software
+decoding, as in check 8:
+
+```sh
+for s in 1 4; do
+  ffmpeg -v error -y -f lavfi -i testsrc2=size=1280x720:rate=30 -frames:v 60 -pix_fmt yuv420p \
+         -c:v libx264 -preset veryfast -profile:v baseline -x264-params slices=$s s$s.h264
+  ffmpeg -v error -y -i s$s.h264 -pix_fmt nv12 -f framemd5 sw$s.md5
+  LIBVA_DRIVERS_PATH=$NVFIX ffmpeg -v error -y -hwaccel vaapi -hwaccel_output_format vaapi \
+         -i s$s.h264 -vf hwdownload,format=nv12 -f framemd5 hw$s.md5
+  echo "$s slices: $(diff <(grep -v '^#' sw$s.md5 | cut -d, -f6) <(grep -v '^#' hw$s.md5 | cut -d, -f6) | grep -c '^<') frames differ"
+done
+```
+
+With 0035 both lines say 0. Without it every frame of the second clip
+differs, and most of the picture is green. The script is parisnas-hub's,
+from [issue #13](https://github.com/francesco-stimola/mesa-nouveau-fixes/issues/13).
+
+In the conformance streams of check 8, `CVNLFI1_Sony_C` and
+`CVNLFI2_Sony_H` are field pictures with seven slices each: 17 frames of 17
+differ without 0035, none with it.

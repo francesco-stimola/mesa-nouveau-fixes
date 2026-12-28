@@ -128,8 +128,8 @@ new run: every run of that bug hangs the GPU until a reboot.
 0011 changes nothing on the GT 240M. Its transcripts are Youssef Mahmoud's
 Brave logs on a Kepler GK104, attached to
 [issue #2](https://github.com/francesco-stimola/mesa-nouveau-fixes/issues/2)
-and used with his permission: Mesa main with the other ten patches, then
-with all eleven. The last lines on the right come from his screenshot of
+and used with permission: Mesa main with the other ten patches, then
+with all eleven. The last lines on the right come from a screenshot of
 `brave://media-internals`.
 
 ```sh
@@ -167,7 +167,7 @@ python3 term-gif.py term/0020-before.txt term/0020-after.txt h264-joined.gif 002
 
 0034's transcripts are Łukasz Wojniłowicz's `vainfo` on a G96, posted in
 [Mesa !45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340)
-and used with his permission: on the left the `mesa-26.2.8` series of 5
+and used with permission: on the left the `mesa-26.2.8` series of 5
 December 2026, without 0034; on the right Fedora's Mesa 26.2.8 and RPM
 Fusion's mesa-freeworld, rebuilt with the patches of 6 December. Fedora's
 package builds the patent-free codecs, MPEG-2 among them, and

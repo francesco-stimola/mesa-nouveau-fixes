@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.0 - 2026-12-28
 
 - **0035, H.264 with several slices on VP2.** nouveau always told VP2's
   bitstream engine that a picture has one slice, so only the first was

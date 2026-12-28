@@ -560,7 +560,7 @@ decoder, which older radeon GPUs and nouveau's NV30 family use; 0031 and
 not tested there.
 
 All four are in review in
-[!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340),
+[!47831](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47831),
 with **MrNoname3** as their author. As for 0022 to 0028, there are no
 before/after GIFs: there is no VP2 card here to record them.
 
@@ -671,23 +671,23 @@ distributions, their own patches included.
 | [0002](#0002--firefox-decodes-on-the-cpu) | nouveau: give video decoders progressive buffers | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0003](#0003--hardware-decoding-stops-when-a-clip-loops) | nouveau/winsys: pass the drm fd when deleting subchannel objects | **merged**, [!46224](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46224) |
 | [0004](#0004--garbled-gtk-4-menus) | nv50: only push constant buffer updates through a current binding | **merged**, [!46224](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46224) |
-| [0005](#0005--blocks-in-moving-areas-of-h264-videos) | nouveau: keep H.264 references in the same VP slot | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
-| [0006](#0006--stopping-a-video-can-freeze-the-gpu) | nouveau: wait for the video engines before destroying a vp3 decoder | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0005](#0005--blocks-in-moving-areas-of-h264-videos) | nouveau: keep H.264 references in the same VP slot | in review, [!47828](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47828) |
+| [0006](#0006--stopping-a-video-can-freeze-the-gpu) | nouveau: wait for the video engines before destroying a vp3 decoder | in review, [!47828](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47828) |
 | [0007](#0007--converted-pictures-turn-green-and-magenta) | vl/compositor: render the V plane with its own gfx shaders | **merged**, [!46487](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46487) |
 | [0008](#0008--gpu-errors-with-yuyv-and-uyvy-surfaces) | nv50: size surface views by blocks when the block size differs | **merged**, [!46135](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46135) |
 | [0009](#0009--monochrome-h264-is-not-decoded) | nouveau: pass chroma_format_idc to the vp3 H.264 decoder | **merged**, [!46327](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46327) |
 | [0010](#0010--interlaced-h264-breaks-up) | nouveau: tell the vp3 H.264 decoder whether a picture is MBAFF | **merged**, [!46327](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46327) |
-| [0011](#0011--brave-decodes-on-the-cpu-on-kepler) | nvc0: accept tiled modifiers for planar YUV formats | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0011](#0011--brave-decodes-on-the-cpu-on-kepler) | nvc0: accept tiled modifiers for planar YUV formats | in review, [!47829](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47829) |
 | [0012](#0012--texture-clears-on-geforce-fx-6-and-7) | nv30: don't read pipe_surface templates as nv30_surface in clears | **merged**, [!46135](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46135) |
 | [0013](#0001-0013--gpu-errors-at-every-video-start) | nv50,nvc0: clear through a driver surface on the stack | **merged**, [!46135](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46135) |
 | [0014](#0014--vc-1-simple-and-main-videos-come-out-as-garbage) | nouveau: add a start code to vc1 simple and main pictures | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0015](#0015--interlaced-vc-1-comes-out-wrong) | nouveau: pick the vc1 microcode for each picture type | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
-| [0016](#0016--gstreamer-warns-about-a-driver-bug) | nouveau: report the size of exported buffers | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
-| [0017](#0017--10-bit-h264-comes-out-wrong) | nouveau: don't advertise H.264 High 10, 4:2:2 and 4:4:4 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0016](#0016--gstreamer-warns-about-a-driver-bug) | nouveau: report the size of exported buffers | in review, [!47829](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47829) |
+| [0017](#0017--10-bit-h264-comes-out-wrong) | nouveau: don't advertise H.264 High 10, 4:2:2 and 4:4:4 | in review, [!47829](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47829) |
 | [0018](#0018--vc-1-goes-wrong-at-the-bottom-edge) | nouveau: give the vc1 vp the picture height | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
 | [0019](#0019--mpeg-2-frames-are-off-by-more-than-the-standard-allows) | frontends/va: don't transpose mpeg2 quantiser matrices | in review, [!47148](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47148) |
 | [~~0020~~](#0020--joined-h264-streams-tear-down-the-decoder) | ~~frontends/va: recreate the h264 decoder only for more references~~ | dropped, not needed with [0006](#0006--stopping-a-video-can-freeze-the-gpu), [!47149](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47149) |
-| [0021](#0021--bottom-field-first-mpeg-2-comes-out-wrong) | nouveau: tell the vp3 mpeg2 decoder which field comes second | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0021](#0021--bottom-field-first-mpeg-2-comes-out-wrong) | nouveau: tell the vp3 mpeg2 decoder which field comes second | in review, [!47831](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47831) |
 | [0022](#0022-0028--h264-on-vp2) | nouveau: zero the vp2 decoder's ring surface before clearing it | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0023](#0022-0028--h264-on-vp2) | nouveau: wait for the video engines before destroying a vp2 decoder | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0024](#0022-0028--h264-on-vp2) | nouveau: give every vp2 picture a motion-vector slot no reference holds | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
@@ -696,11 +696,11 @@ distributions, their own patches included.
 | [0027](#0022-0028--h264-on-vp2) | nouveau: keep each vp2 H.264 reference in its place in the reference tables | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0028](#0022-0028--h264-on-vp2) | nouveau: let PBSP and PVP2 work on consecutive vp2 H.264 frames at once | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
 | [0029](#0029--converted-pictures-lose-detail) | vl/compositor: don't weave progressive buffers in YUV conversions | in review, [!46660](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46660) |
-| [0030](#0030-0033--mpeg-2-on-vp2) | nouveau: dequantise non-intra MPEG-2 blocks on vp2 as the spec says | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
-| [0031](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 field pictures on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
-| [0032](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 dual prime prediction on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
-| [0033](#0030-0033--mpeg-2-on-vp2) | nouveau: predict skipped and vectorless MPEG-2 macroblocks right on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
-| [0034](#0034--vp2-offers-an-encoder-it-doesnt-have) | nouveau: advertise only decoding on vp2 | in review, [!45340](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45340) |
+| [0030](#0030-0033--mpeg-2-on-vp2) | nouveau: dequantise non-intra MPEG-2 blocks on vp2 as the spec says | in review, [!47831](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47831) |
+| [0031](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 field pictures on vp2 | in review, [!47831](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47831) |
+| [0032](#0030-0033--mpeg-2-on-vp2) | nouveau: decode MPEG-2 dual prime prediction on vp2 | in review, [!47831](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47831) |
+| [0033](#0030-0033--mpeg-2-on-vp2) | nouveau: predict skipped and vectorless MPEG-2 macroblocks right on vp2 | in review, [!47831](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47831) |
+| [0034](#0034--vp2-offers-an-encoder-it-doesnt-have) | nouveau: advertise only decoding on vp2 | in review, [!47829](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47829) |
 | [0035](#0035--h264-with-several-slices-turns-green-on-vp2-by-mrnoname3) | nouveau: tell the vp2 bitstream engine how many slices a picture has | in review, [!47824](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47824) |
 
 ### Which GPUs need which patches

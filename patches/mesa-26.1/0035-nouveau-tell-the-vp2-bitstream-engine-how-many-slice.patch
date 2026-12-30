@@ -12,6 +12,7 @@ Pass the picture's slice count, as NVIDIA's driver does.
 
 Fixes: fbdae1ca4194 ("nv50: H.264/MPEG2 decoding support via VP2, available on NV84-NV96, NVA0")
 Cc: mesa-stable
+Tested-by: parisnas-hub <374327225+parisnas-hub@users.noreply.github.com>
 Generated-by: LLM
 ---
  src/gallium/drivers/nouveau/nv50/nv84_video_bsp.c | 2 +-

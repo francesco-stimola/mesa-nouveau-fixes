@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Tested-by.** 0035 carries parisnas-hub's `Tested-by`: on a GeForce
+  8400M GT (G86), clips with 4 and 8 slices per picture match software
+  decoding, and Amazon Luna plays without the green corruption in Firefox
+  and Chrome.
+
 ## 2.3.0 - 2026-12-28
 
 - **0035, H.264 with several slices on VP2.** nouveau always told VP2's

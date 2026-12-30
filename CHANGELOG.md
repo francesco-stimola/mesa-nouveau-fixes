@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **0006** prints an error when a wait for the video engines fails, instead
+  of carrying on in silence. The wait itself hasn't changed. Jens Köhler
+  suggested it in
+  [!47828](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47828).
 - **Tested-by.** 0035 carries parisnas-hub's `Tested-by`: on a GeForce
   8400M GT (G86), clips with 4 and 8 slices per picture match software
   decoding, and Amazon Luna plays without the green corruption in Firefox

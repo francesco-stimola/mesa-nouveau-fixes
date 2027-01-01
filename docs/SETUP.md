@@ -331,12 +331,12 @@ the older Tesla chips, G80, G84, G86 and G92 (among them the GeForce 8400M,
 8600, 8800 and 9800 GT), nor of Fermi (GeForce 400 and 500): there the kernel
 ignores the parameter. `glxinfo -B` prints the chipset.
 
-**Do not switch levels while the desktop runs.** Writing a level to the
-`pstate` file works most of the time, but on a GeForce GT 240M lowering the
-clocks while the screen was off and raising them when it came back broke the
-GPU twice in about twenty tries: once it hung at once, once the desktop's drawing
-failed every frame until the GPU hung. With the level fixed, twenty screen
-wake-ups went clean. Set the level at boot and leave it.
+**Avoid switching levels while the desktop runs.** Writing a level to the
+`pstate` file works for the owner of a G96, but on a GeForce GT 240M lowering
+the clocks while the screen was off and raising them when it came back broke
+the GPU twice in about twenty tries: once it hung at once, once the desktop's
+drawing failed every frame until the GPU hung. With the level fixed, twenty
+screen wake-ups went clean. Setting the level at boot is the safe choice.
 
 ## 5. Check that it works
 

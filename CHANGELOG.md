@@ -6,6 +6,9 @@
   8400M GT (G86), clips with 4 and 8 slices per picture match software
   decoding, and Amazon Luna plays without the green corruption in Firefox
   and Chrome.
+- **GPU clocks.** The README no longer lists a G96 among the reasons not to
+  change the level while the desktop runs: Łukasz Wojniłowicz found that it
+  works there after all. On the GT 240M it can still hang the GPU.
 
 ## 2.3.0 - 2026-12-28
 

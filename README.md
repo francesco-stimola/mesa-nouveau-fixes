@@ -857,13 +857,12 @@ Set the fastest level at every boot with the kernel parameter
 GPUs and on Tesla from G94 on (NV94 to NVAF). On G80, G84, G86 and G92, such
 as the GeForce 8400M, 8600 and 8800, the kernel ignores the parameter.
 
-Do not change levels while the desktop runs. Writing a level to the `pstate`
-file works most of the time, but on a GeForce GT 240M switching between levels
-when the screen went off and on twice left the GPU broken: once it hung at
-once, once it kept failing every frame of the desktop until it hung. On a
-G96, H.264 decoding after a change at run time was slow and ended in a hang,
-and it is smooth with the same level set at boot. Setting the level at boot
-avoids all of this.
+Changing levels while the desktop runs, by writing one to the `pstate` file,
+depends on the GPU, so setting the level at boot is the safe choice. On a G96,
+Łukasz Wojniłowicz raises it before playing a video, without problems. On a
+GeForce GT 240M it works most of the time, but switching between levels when
+the screen went off and on twice left the GPU broken: once it hung at once,
+once it kept failing every frame of the desktop until it hung.
 
 ## Testing
 
